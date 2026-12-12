@@ -97,6 +97,7 @@ export const getServiceMetadata = (service: { name: string; description: string;
 export const buildSitemapEntries = (services: Array<{ serviceName: string; updatedAt?: string }>) => [
   { url: siteConfig.url, changeFrequency: 'weekly' as const, priority: 1 },
   { url: absoluteUrl('/services'), changeFrequency: 'monthly' as const, priority: 0.8 },
+  { url: absoluteUrl('/sitemap') },
   ...['/videonablyudenie', '/kondicionery', '/elektromontazh', '/for-home', '/for-business', '/about', '/contacts'].map(
     (path) => ({
       url: absoluteUrl(path),

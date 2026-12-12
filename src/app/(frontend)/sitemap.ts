@@ -1,27 +1,14 @@
-import { allPublishedContent, getCmsBootstrap } from '@/app/lib/cms';
-import { absoluteUrl } from '@/app/lib/site';
-import { buildSitemapEntries } from '@/app/lib/site';
-import { getPublishedServices } from '@/app/lib/catalog';
+import { getSitemapContent } from '@/app/lib/sitemap-content';
+import { absoluteUrl, buildSitemapEntries } from '@/app/lib/site';
 import { cityPath, serviceCities } from '@/app/lib/service-area';
 
 export const dynamic = 'force-dynamic';
 
 const sitemap = async () => {
-  const [services, posts, projects, categories, bootstrap] = await Promise.all([
-    getPublishedServices(),
-    allPublishedContent('posts'),
-    allPublishedContent('projects'),
-    allPublishedContent('blog-categories'),
-    getCmsBootstrap(),
-  ]);
+  const { services, posts, projects, categories, hidden } = await getSitemapContent();
   const base = buildSitemapEntries(
     services.map((service) => ({ serviceName: service.slug, updatedAt: service.updatedAt })),
-  ).filter(
-    (entry) =>
-      !bootstrap.pages.some(
-        (page) => page.noindex && entry.url === absoluteUrl(page.id === 'home' ? '/' : '/' + page.id),
-      ),
-  );
+  ).filter((entry) => !hidden.has(new URL(entry.url).pathname));
   return [
     ...base,
     ...serviceCities.map(({ slug }) => ({ url: absoluteUrl(cityPath(slug)) })),
@@ -32,12 +19,10 @@ const sitemap = async () => {
       url: absoluteUrl('/projects/' + project.slug),
       lastModified: new Date(project.updatedAt),
     })),
-    ...categories
-      .filter((category) => posts.some((post) => post.categories?.some((c) => c.id === category.id)))
-      .map((category) => ({
-        url: absoluteUrl('/blog/category/' + category.slug),
-        lastModified: new Date(category.updatedAt),
-      })),
+    ...categories.map((category) => ({
+      url: absoluteUrl('/blog/category/' + category.slug),
+      lastModified: new Date(category.updatedAt),
+    })),
   ];
 };
 

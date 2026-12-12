@@ -24,6 +24,7 @@ const routes = [
   '/blog',
   '/about',
   '/contacts',
+  '/sitemap',
 ];
 const indexable = routes.filter((route) => !['/projects', '/blog'].includes(route));
 const published = fixture.services.map((service, i) => ({
@@ -774,7 +775,13 @@ test('city landings resolve published prices and order options on all ten canoni
 
 test('sitemap, robots and YML retain public semantics and omit empty sections and private routes', async () => {
   const sitemap = await page('/sitemap.xml');
-  assert.equal((sitemap.match(/<url>/g) ?? []).length, 42);
+  assert.equal((sitemap.match(/<url>/g) ?? []).length, 43);
+  const directory = (await page('/sitemap')).match(/<main[\s\S]*?<\/main>/)?.[0];
+  for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const path = new URL(url).pathname;
+    if (path !== '/sitemap') assert.ok(directory.includes(`href="${path}"`), path);
+  }
+  assert.doesNotMatch(directory, /fixture-hidden|fixture-draft|href="\/admin/);
   assert.equal((sitemap.match(/<loc>https:\/\/recsave\.ru\/goroda\//g) ?? []).length, 10);
   for (const route of indexable.slice(1)) assert.ok(sitemap.includes(`https://recsave.ru${route}<`));
   assert.doesNotMatch(sitemap, /\/blog|\/projects|\/admin|\/api|\?category|fixture-hidden|fixture-draft/);
@@ -1265,6 +1272,7 @@ test('new blog and portfolio schemas follow publication, edits, media and deleti
       const list = jsonLd(await page(route)).find((entry) => entry['@type'] === 'ItemList');
       assert.equal(list.itemListElement[0].url, schema.url);
       assert.ok((await page('/sitemap.xml')).includes(item.slug));
+      assert.ok((await page('/sitemap')).includes(`href="${url}"`));
       item.title = 'Обновлено';
       item.updatedAt = '2026-10-03T11:00:00.000Z';
       const updated = jsonLd(await page(url)).find((entry) => entry['@type'] === type);
@@ -1273,6 +1281,7 @@ test('new blog and portfolio schemas follow publication, edits, media and deleti
       item.status = 'archived';
       await page(url, 404);
       assert.ok(!(await page('/sitemap.xml')).includes(item.slug));
+      assert.ok(!(await page('/sitemap')).includes(`href="${url}"`));
     } finally {
       publicContent[kind].splice(publicContent[kind].indexOf(item), 1);
     }

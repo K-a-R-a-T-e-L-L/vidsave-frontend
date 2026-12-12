@@ -57,7 +57,8 @@ test('sitemap has the home page, catalog, and every unique service URL', () => {
   const routes = site.buildSitemapEntries(servicesModule.servicesList);
   const urls = routes.map((entry) => entry.url);
 
-  assert.equal(routes.length, 32);
+  assert.equal(routes.length, 33);
+  assert.ok(urls.includes(site.siteConfig.url + '/sitemap'));
   assert.ok(urls.includes(`${site.siteConfig.url}/videonablyudenie`));
   assert.ok(urls.includes(site.siteConfig.url + '/kondicionery'));
   assert.ok(urls.includes(site.siteConfig.url + '/elektromontazh'));
