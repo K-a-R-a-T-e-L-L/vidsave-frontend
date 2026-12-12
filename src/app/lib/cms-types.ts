@@ -68,6 +68,7 @@ export type Settings = Record<
   string
 > & {
   cityBriefs?: CityBrief[];
+  maxUrl?: string;
   serviceExamples?: ServiceExample[];
   workWarranty?: string;
   workVisit?: string;

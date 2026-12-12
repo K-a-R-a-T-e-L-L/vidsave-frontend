@@ -1,6 +1,7 @@
 'use client';
 import { IconAt, IconArrowUpRight, IconBrandTelegram, IconBrandVk, IconMapPin, IconPhone } from '@tabler/icons-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useContactData } from '@/app/components/CmsContent';
 import Map from '../Map';
 import styles from './styles.module.scss';
@@ -25,6 +26,13 @@ export default function Contacts({ embedded = false }: { embedded?: boolean }) {
       value: 'Написать в Telegram',
       href: companyData.sameAs[2],
       icon: <IconBrandTelegram size={20} aria-hidden="true" />,
+    },
+    {
+      label: 'MAX',
+      value: settings.maxUrl ? 'Написать в MAX' : contactData.maxPhone,
+      href: settings.maxUrl,
+      icon: <Image src="/images/contact-methods/max.svg" width={20} height={20} alt="" unoptimized />,
+      showNumber: true,
     },
     {
       label: 'ВКонтакте',
@@ -54,9 +62,24 @@ export default function Contacts({ embedded = false }: { embedded?: boolean }) {
         </div>
         <div className={styles.grid}>
           <div className={styles.contactList}>
-            {contacts
-              .filter((contact) => !!contact.href)
-              .map((contact) => (
+            {contacts.map((contact) => {
+              if (!contact.href && !contact.showNumber) return null;
+              const details = (
+                <>
+                  <span className={styles.icon}>{contact.icon}</span>
+                  <span className={styles.contactText}>
+                    <span className={styles.label}>{contact.label}</span>
+                    <span className={styles.value}>{contact.value}</span>
+                  </span>
+                </>
+              );
+              if (!contact.href)
+                return (
+                  <div key={contact.label} className={styles.contactCard}>
+                    {details}
+                  </div>
+                );
+              return (
                 <Link
                   className={styles.contactCard}
                   href={contact.href}
@@ -64,13 +87,10 @@ export default function Contacts({ embedded = false }: { embedded?: boolean }) {
                   target={contact.href.startsWith('https://') ? '_blank' : undefined}
                   rel={contact.href.startsWith('https://') ? 'noreferrer' : undefined}
                 >
-                  <span className={styles.icon}>{contact.icon}</span>
-                  <span className={styles.contactText}>
-                    <span className={styles.label}>{contact.label}</span>
-                    <span className={styles.value}>{contact.value}</span>
-                  </span>
+                  {details}
                 </Link>
-              ))}
+              );
+            })}
             <div className={styles.address}>
               <IconMapPin size={20} aria-hidden="true" />
               <span>{contactData.addressLabel}</span>

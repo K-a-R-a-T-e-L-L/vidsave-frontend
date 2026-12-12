@@ -69,7 +69,7 @@
     border-color 160ms ease;
 }
 
-.contactCard:hover {
+a.contactCard:hover {
   transform: translateY(-2px);
   border-color: var(--site-accent);
 }

@@ -10,6 +10,7 @@
   --site-accent: #0058c7;
   --site-accent-strong: #0358d2;
   --site-accent-soft: #eaf3ff;
+  --site-selection: #1749c7;
   --site-shadow: 0 16px 54px rgb(19 57 107 / 6.5%);
   --site-card-shadow: 0 15px 46px rgb(19 58 105 / 7%);
   --site-radius: 24px;
@@ -35,6 +36,7 @@ html[data-mantine-color-scheme='dark'] {
   --site-accent: #55a7ff;
   --site-accent-strong: #2790ff;
   --site-accent-soft: rgb(59 150 255 / 12%);
+  --site-selection: #79ceff;
   --site-shadow: 0 16px 60px rgb(0 0 0 / 13%);
   --site-card-shadow: 0 24px 65px rgb(0 0 0 / 16%);
 }
@@ -79,8 +81,9 @@ img {
 }
 
 ::selection {
-  background: var(--site-accent-soft);
-  color: var(--site-text);
+  background-color: var(--site-selection);
+  color: var(--site-on-accent);
+  text-shadow: none;
 }
 
 :focus-visible {

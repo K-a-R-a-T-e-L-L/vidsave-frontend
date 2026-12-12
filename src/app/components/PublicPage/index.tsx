@@ -132,6 +132,10 @@ export function PageHero({
   );
 }
 
+function BlogArticle({ children }: { children: ReactNode }) {
+  return <article id="article">{children}</article>;
+}
+
 export function PublicPage({
   title,
   description,
@@ -153,7 +157,7 @@ export function PublicPage({
   article?: boolean;
   afterContent?: ReactNode;
 }) {
-  const Content = article ? 'article' : Fragment;
+  const Content = article ? BlogArticle : Fragment;
   const editorial = ['/for-home', '/for-business', '/about', '/projects', '/contacts'].includes(path);
   return (
     <div className="public-site">

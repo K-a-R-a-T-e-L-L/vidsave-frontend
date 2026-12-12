@@ -9,6 +9,7 @@ import { useContactData } from '@/app/components/CmsContent';
 import { serviceCities } from '@/app/lib/service-area';
 import styles from './styles.module.scss';
 import { cityServices, useCityEnquiry } from '../CityEnquiry';
+import { reachGoal } from '../YMCounter';
 
 const contactMethods = [
   { value: 'phone', label: 'Звонок по телефону', placeholder: '' },
@@ -17,7 +18,8 @@ const contactMethods = [
   { value: 'vk', label: 'VK', placeholder: 'Ссылка на профиль или ID' },
   { value: 'instagram', label: 'Instagram', placeholder: '@username или ссылка на профиль' },
 ];
-const menuClasses = { dropdown: styles.dropdown, option: styles.option };
+const privateField = { input: 'ym-disable-keys' };
+const menuClasses = { ...privateField, dropdown: styles.dropdown + ' ym-hide-content', option: styles.option };
 const menuProps = { offset: 5, transitionProps: { transition: 'fade' as const, duration: 100 } };
 
 function ContactIcon({ method }: { method: string }) {
@@ -69,6 +71,12 @@ export default function LeadForm() {
   const messageLimit = 2000 - details.length - 1;
   const messageTooLong = message.trim().length > messageLimit;
   const key = useRef<string | null>(null);
+  const started = useRef(false);
+  function startLead() {
+    if (started.current || website) return;
+    started.current = true;
+    reachGoal(settings.analyticsId, 'lead_start');
+  }
   useEffect(() => {
     let active = true;
     fetch('/api/leads', { cache: 'no-store' })
@@ -88,6 +96,8 @@ export default function LeadForm() {
       setServiceError(true);
       return;
     }
+    startLead();
+    if (!website) reachGoal(settings.analyticsId, 'lead_submit');
     setSaving(true);
     setError('');
     key.current ??= crypto.randomUUID();
@@ -110,7 +120,9 @@ export default function LeadForm() {
       const data = await response.json();
       if (response.status === 201 && data.accepted === true) {
         setResult('Заявка сохранена. Свяжемся с вами выбранным способом.');
-      } else
+        if (!website) reachGoal(settings.analyticsId, 'lead_success');
+      } else {
+        if (!website) reachGoal(settings.analyticsId, 'lead_error');
         setError(
           response.status === 429
             ? 'Слишком много обращений. Попробуйте позже.'
@@ -118,7 +130,9 @@ export default function LeadForm() {
               ? 'Текст согласия изменился. Обновите страницу и ознакомьтесь с ним.'
               : 'Не удалось сохранить заявку. Попробуйте позже или свяжитесь напрямую.',
         );
+      }
     } catch {
+      if (!website) reachGoal(settings.analyticsId, 'lead_error');
       setError('Сервис временно недоступен. Попробуйте ещё раз.');
     } finally {
       setSaving(false);
@@ -131,7 +145,14 @@ export default function LeadForm() {
       </Alert>
     );
   return (
-    <form onSubmit={submit} aria-label="Форма заявки">
+    <form
+      onSubmit={submit}
+      onChangeCapture={(e) => {
+        if (!(e.target instanceof HTMLInputElement && e.target.name === 'website')) startLead();
+      }}
+      aria-label="Форма заявки"
+      className="ym-hide-content"
+    >
       {enquiry &&
         Object.keys(cityServices).map((service) => (
           <span key={service} id={'request-' + service} aria-hidden="true" style={{ display: 'block' }} />
@@ -165,6 +186,7 @@ export default function LeadForm() {
             error={serviceError && !service ? 'Выберите услугу' : undefined}
             value={service || null}
             onChange={(value) => {
+              startLead();
               selectService(value && Object.hasOwn(cityServices, value) ? (value as keyof typeof cityServices) : '');
               setServiceError(false);
             }}
@@ -179,6 +201,7 @@ export default function LeadForm() {
         </div>
         {service === 'other' && (
           <TextInput
+            classNames={privateField}
             label="Какая услуга нужна?"
             placeholder="Кратко опишите работу"
             required
@@ -191,6 +214,7 @@ export default function LeadForm() {
         )}
         {service === 'purchase' && (
           <TextInput
+            classNames={privateField}
             label="Площадь помещения, м²"
             inputMode="decimal"
             placeholder="Если известна"
@@ -202,6 +226,7 @@ export default function LeadForm() {
         )}
         {service === 'installation' && (
           <TextInput
+            classNames={privateField}
             label="Модель вашего кондиционера"
             placeholder="Если известна"
             maxLength={100}
@@ -212,6 +237,7 @@ export default function LeadForm() {
         )}
         <div className={styles.pair}>
           <TextInput
+            classNames={privateField}
             label="Ваше имя"
             required
             autoComplete="name"
@@ -221,6 +247,7 @@ export default function LeadForm() {
             disabled={saving}
           />
           <TextInput
+            classNames={privateField}
             label="Телефон для связи"
             type="tel"
             autoComplete="tel"
@@ -238,6 +265,7 @@ export default function LeadForm() {
             allowDeselect={false}
             data={contactMethods}
             onChange={(value) => {
+              startLead();
               const method = contactMethods.find((method) => method.value === value);
               if (method) setContactMethod(method);
             }}
@@ -258,6 +286,7 @@ export default function LeadForm() {
           />
           {contactMethod.value !== 'phone' && (
             <TextInput
+              classNames={privateField}
               label={'Ваш ' + contactMethod.label}
               placeholder={contactMethod.placeholder}
               required
@@ -270,6 +299,7 @@ export default function LeadForm() {
           )}
         </div>
         <Textarea
+          classNames={privateField}
           label="О вашей задаче"
           maxLength={messageLimit}
           error={
@@ -281,6 +311,7 @@ export default function LeadForm() {
           disabled={saving}
         />
         <input
+          className="ym-disable-keys"
           aria-hidden="true"
           tabIndex={-1}
           autoComplete="off"

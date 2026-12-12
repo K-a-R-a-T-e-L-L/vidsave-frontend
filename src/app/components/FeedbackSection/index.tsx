@@ -2,10 +2,12 @@
 import { IconBrandTelegram, IconPhone, IconMail, IconMapPin } from '@tabler/icons-react';
 import { useContactData } from '../CmsContent';
 import Link from 'next/link';
+import Image from 'next/image';
 import LeadForm from '../LeadForm';
 import styles from './styles.module.scss';
 export default function FeedbackSection() {
   const { contactData, settings } = useContactData();
+  const maxIcon = <Image src="/images/contact-methods/max.svg" width={19} height={19} alt="" unoptimized />;
   return (
     <section id="request" className={styles.section} aria-labelledby="request-title">
       <div className={styles.intro}>
@@ -33,6 +35,17 @@ export default function FeedbackSection() {
               <IconBrandTelegram size={19} aria-hidden="true" />
               <strong>Написать в Telegram</strong>
             </a>
+          )}
+          {settings.maxUrl ? (
+            <a href={settings.maxUrl} target="_blank" rel="noopener noreferrer">
+              {maxIcon}
+              <strong>Написать в MAX</strong>
+            </a>
+          ) : (
+            <span className={styles.maxContact}>
+              {maxIcon}
+              <strong>MAX · {contactData.maxPhone}</strong>
+            </span>
           )}
         </div>
         {contactData.addressLabel && (

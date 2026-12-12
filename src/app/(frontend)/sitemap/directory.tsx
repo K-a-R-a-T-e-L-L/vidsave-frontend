@@ -58,6 +58,7 @@ export default function Directory({ sections }: { sections: Section[] }) {
           <IconSearch size={21} aria-hidden />
           <input
             type="search"
+            className="ym-disable-keys"
             aria-label="Поиск по карте сайта"
             placeholder="Услуга, статья или город"
             value={query}

@@ -93,6 +93,7 @@ const contactKeys = [
   'latitude',
   'longitude',
   'telegram',
+  'maxUrl',
   'vk',
   'avito',
 ];
@@ -865,6 +866,7 @@ test(
       assert.equal(await page.locator('input[type=file]').count(), 0);
       assert.equal(await page.locator('.tiptap').count(), 0);
       await page.getByRole('textbox', { name: 'Основной телефон', exact: true }).fill('8-900-777-66-55');
+      await page.getByRole('textbox', { name: /Ссылка на профиль MAX/ }).fill('https://max.ru/u/test-profile');
       const contactSave = page.waitForResponse(
         (r) =>
           r.request().method() === 'PATCH' &&
@@ -876,11 +878,14 @@ test(
       assert.equal(savedContacts.status(), 200, 'Contact save HTTP status');
       await page.getByText('Изменения сохранены', { exact: true }).waitFor();
       assert.equal(adminContacts.phone, '8-900-777-66-55');
+      assert.equal(adminContacts.maxUrl, 'https://max.ru/u/test-profile');
       assert.equal(adminContacts.coverHeight, 420);
       assert.equal(adminContacts.mobileCoverHeight, 240);
       assert.equal(adminContacts.galleryRatio, '4/3');
       await page.goto(origin + '/contacts', { waitUntil: 'networkidle' });
       assert.ok(await page.locator('a[href="tel:+79007776655"]').count());
+      assert.equal(await page.locator('#contacts a[href="https://max.ru/u/test-profile"]').count(), 1);
+      adminContacts.maxUrl = '';
       await page.setViewportSize({ width: 375, height: 200 });
       await page.goto(origin + '/contacts', { waitUntil: 'networkidle' });
       const mapRoute = page.getByRole('link', { name: 'Построить маршрут в 2ГИС ↗' });
@@ -1255,7 +1260,8 @@ test('new blog and portfolio schemas follow publication, edits, media and deleti
       assert.ok(JSON.stringify(schema.image).includes('https://recsave.ru/media/'));
       assert.ok(!html.includes('<script>alert(1)</script>'));
       if (kind === 'posts') {
-        const article = html.match(/<article>([\s\S]*?)<\/article>/)?.[1];
+        const article = html.match(/<article id="article">([\s\S]*?)<\/article>/)?.[1];
+        assert.equal(schema['@id'], schema.url + '#article');
         assert.ok(article, 'Blog content has an article landmark');
         assert.equal((article.match(/<h1[ >]/g) || []).length, 1);
         assert.ok(article.includes('<time dateTime=') || article.includes('<time datetime='));
@@ -1306,6 +1312,154 @@ test('static preview optimization reduces transferred bytes without changing dim
     console.log('Preview bytes', name, before.length, '->', after.length);
   }
 });
+
+test(
+  'Metrica queues one hit per navigation and counts confirmed leads only',
+  { skip: process.env.VIDSAVE_HOME_BROWSER_TESTS !== '1', timeout: 100000 },
+  async () => {
+    const { chromium } = await import('@playwright/test');
+    const browser = await chromium.launch({ headless: false });
+    try {
+      const tab = await browser.newPage();
+      const id = Number(content.settings.analyticsId);
+      let loads = 0,
+        submitted = 0;
+      await tab.route('**/*', (route) => {
+        const url = new URL(route.request().url());
+        if (url.href === 'https://mc.yandex.ru/metrika/tag.js?id=' + id) {
+          loads++;
+          // Keep the loader stub in place to observe the queue. No traffic goes to Yandex.
+          return route.fulfill({ contentType: 'application/javascript', body: '/* test */' });
+        }
+        if (url.origin !== origin) return route.abort();
+        if (url.pathname === '/api/leads') {
+          if (route.request().method() === 'GET')
+            return route.fulfill({ json: { enabled: true, policyVersion: 'v1' } });
+          submitted++;
+          return route.fulfill({ status: submitted === 1 ? 500 : 201, json: { accepted: submitted > 1 } });
+        }
+        return route.continue();
+      });
+      await tab.goto(origin + '/sitemap');
+      assert.equal(await tab.locator('#request a[href^="https://max.ru/"]').count(), 0);
+      assert.match(await tab.locator('#request').innerText(), /MAX · \+7 /);
+      for (const theme of ['light', 'dark']) {
+        const colors = await tab
+          .locator('#directory a')
+          .first()
+          .evaluate((el, scheme) => {
+            document.documentElement.setAttribute('data-mantine-color-scheme', scheme);
+            const selection = getComputedStyle(el, '::selection');
+            return [selection.backgroundColor, selection.color];
+          }, theme);
+        assert.deepEqual(
+          colors,
+          theme === 'dark' ? ['rgb(121, 206, 255)', 'rgb(7, 22, 43)'] : ['rgb(23, 73, 199)', 'rgb(255, 255, 255)'],
+        );
+      }
+      const queue = () => tab.evaluate(() => window.ym.a);
+      await tab.waitForFunction(() => window.ym?.a?.length >= 2);
+      const [[counter, command, options], first] = await queue();
+      assert.equal(counter, id);
+      assert.equal(command, 'init');
+      for (const option of ['ssr', 'defer', 'webvisor', 'clickmap', 'accurateTrackBounce', 'trackLinks', 'disableYtm'])
+        assert.equal(options[option], true);
+      assert.equal(options.ecommerce, false);
+      assert.deepEqual(first.slice(0, 3), [id, 'hit', origin + '/sitemap']);
+      await tab.locator('#directory a[href="/services"]').first().click();
+      await tab.waitForFunction(() => window.ym?.a?.length === 3);
+      await tab.evaluate(() => {
+        history.pushState(null, '', '/services?page=2&search=private-search');
+      });
+      await tab.waitForFunction(() => window.ym?.a?.length === 4);
+      await tab.evaluate(() => {
+        location.hash = 'request';
+      });
+      const form = tab.locator('form[aria-label="Форма заявки"]');
+      assert.ok(await form.evaluate((el) => el.classList.contains('ym-hide-content')));
+      assert.equal(
+        await form
+          .locator('input:not([type=hidden],[type=checkbox],.ym-disable-keys),textarea:not(.ym-disable-keys)')
+          .count(),
+        0,
+      );
+      await form.locator('input[autocomplete="name"]').fill('Test Person');
+      await form.locator('input[type="tel"]').fill('+79001234567');
+      await form.locator('textarea').fill('private-message');
+      await form.locator('input[type="checkbox"]').check();
+      await form.locator('button[type="submit"]').click();
+      await form.getByRole('alert').waitFor();
+      assert.deepEqual(
+        (await queue()).slice(4).map((e) => e[2]),
+        ['lead_start', 'lead_submit', 'lead_error'],
+      );
+      await form.locator('button[type="submit"]').click();
+      await tab
+        .getByText(/Заявка сохранена/)
+        .first()
+        .waitFor();
+      await tab.evaluate(() => {
+        for (const selector of [
+          '#request a[href^="tel:"]',
+          '#request a[href^="https://t.me/"]',
+          '#request a[href^="mailto:"]',
+        ]) {
+          const link = document.querySelector(selector);
+          link.addEventListener('click', (e) => e.preventDefault(), { once: true });
+          link.click();
+        }
+        const a = document.createElement('a');
+        a.addEventListener('click', (e) => e.preventDefault());
+        document.body.append(a);
+        for (const href of [
+          '#request',
+          '#request-installation',
+          '/contacts#karta',
+          'https://2gis.ru/kemerovo/directions/points/',
+          'https://vk.com/test',
+          'https://www.avito.ru/test',
+          'https://max.ru/u/test',
+          'https://max.ru.example.org/u/test',
+        ]) {
+          a.href = href;
+          a.click();
+        }
+        a.remove();
+      });
+      const events = await queue();
+      assert.equal(loads, 1);
+      assert.deepEqual(
+        events.slice(2).map((e) => e.slice(0, 3)),
+        [
+          [id, 'hit', origin + '/services'],
+          [id, 'hit', origin + '/services?page=2'],
+          [id, 'reachGoal', 'lead_start'],
+          [id, 'reachGoal', 'lead_submit'],
+          [id, 'reachGoal', 'lead_error'],
+          [id, 'reachGoal', 'lead_submit'],
+          [id, 'reachGoal', 'lead_success'],
+          [id, 'reachGoal', 'phone_click'],
+          [id, 'reachGoal', 'telegram_click'],
+          [id, 'reachGoal', 'email_click'],
+          [id, 'reachGoal', 'request_click'],
+          [id, 'reachGoal', 'request_click'],
+          [id, 'reachGoal', 'map_click'],
+          [id, 'reachGoal', 'route_click'],
+          [id, 'reachGoal', 'vk_click'],
+          [id, 'reachGoal', 'avito_click'],
+          [id, 'reachGoal', 'max_click'],
+        ],
+      );
+      assert.equal(events[2][3].referer, origin + '/sitemap');
+      assert.doesNotMatch(JSON.stringify(events), /Test Person|79001234567|private-message|private-search/);
+      await tab.goto(origin + '/admin/login');
+      assert.equal(await tab.evaluate(() => typeof window.ym), 'undefined');
+      assert.equal(loads, 1);
+    } finally {
+      await browser.close();
+    }
+  },
+);
 
 test(
   'home redesign: responsive themes, navigation, semantics and image budget',

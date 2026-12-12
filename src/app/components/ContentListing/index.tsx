@@ -60,6 +60,7 @@ export async function ContentListing({
             <label htmlFor="blog-search">Поиск материалов</label>
             <input
               id="blog-search"
+              className="ym-disable-keys"
               type="search"
               placeholder="Например: запись с камер, чистка кондиционера"
               name="search"

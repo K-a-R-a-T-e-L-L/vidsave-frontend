@@ -33,7 +33,8 @@
   display: grid;
   gap: 16px;
 }
-.contacts a {
+.contacts a,
+.maxContact {
   display: flex;
   gap: 12px;
   align-items: center;

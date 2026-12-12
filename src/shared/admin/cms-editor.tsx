@@ -112,6 +112,7 @@ const settingsFields: Field[] = [
   ['geography', 'География обслуживания'],
   ['hours', 'Часы связи'],
   ['telegram', 'Telegram'],
+  ['maxUrl', 'Ссылка на профиль MAX (необязательно)'],
   ['vk', 'ВКонтакте'],
   ['avito', 'Авито'],
 ].map(([name, label]) => ({ name, label }));

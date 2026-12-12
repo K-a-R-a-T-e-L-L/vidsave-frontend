@@ -20,6 +20,9 @@ export function contactValues(s: PublicSettings) {
       ...originalContacts,
       phoneLabel: s.phone,
       phoneHref: phoneHref(s.phone),
+      maxPhone: phoneHref(s.phone)
+        .slice(4)
+        .replace(/^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/, '+7 $1 $2 $3 $4'),
       additionalPhone: s.additionalPhone,
       additionalPhoneHref: phoneHref(s.additionalPhone),
       addressLabel: s.address,
