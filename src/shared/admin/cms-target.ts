@@ -6,6 +6,7 @@ export function cmsEndpoint(request: NextRequest) {
   if (!request.nextUrl.pathname.startsWith(prefix)) return null;
   const parts = request.nextUrl.pathname.slice(prefix.length).split('/');
   const [kind, id, file] = parts;
+  if (kind === 'home') return parts.length === 1 && request.method === 'PATCH' ? 'cms/home' : null;
   if (!resources.has(kind) || parts.length > 3 || parts.some((p) => !p)) return null;
   if (id && !uuid.test(id)) return null;
   if (kind === 'media' && request.method === 'GET' && !file) return null;

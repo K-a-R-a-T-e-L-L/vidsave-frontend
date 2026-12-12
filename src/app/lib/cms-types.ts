@@ -91,6 +91,7 @@ export type Settings = Record<
   telegramConfigured: boolean;
 };
 export type CmsBootstrap = {
+  contentDates?: Record<string, string>;
   media?: Record<string, { alt: string; width: number; height: number }>;
   settings: Settings;
   pages: CmsPage[];
@@ -98,6 +99,7 @@ export type CmsBootstrap = {
 export type PublicSettings = Omit<Settings, 'privacyBody' | 'consentBody' | 'additionalEmail'>;
 export type PublicBootstrap = Omit<CmsBootstrap, 'settings'> & { settings: PublicSettings };
 export type ContentItem = {
+  homeOrder?: number | null;
   id: string;
   title: string;
   slug: string;

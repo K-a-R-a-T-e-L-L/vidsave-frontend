@@ -19,6 +19,7 @@ import {
   IconFileText,
   IconMail,
   IconSettings,
+  IconHome,
   IconUsers,
   IconBuilding,
   IconCategory,
@@ -31,6 +32,7 @@ import { useState, type ReactNode } from 'react';
 import { logoutAdminAction } from '@/app/(admin)/admin/(protected)/logout-action';
 const navigation = [
   ['', 'Обзор', IconLayoutDashboard],
+  ['home', 'Главная страница', IconHome],
   ['services', 'Услуги', IconTools],
   ['service-categories', 'Категории услуг', IconCategory],
   ['blog', 'Блог', IconFileText],

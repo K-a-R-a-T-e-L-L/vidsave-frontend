@@ -1,4 +1,5 @@
 'use client';
+import { homeOrder } from '@/app/lib/home-order';
 import CityLinks from '../CityLinks';
 import RobotProcess from '../RobotProcess';
 import FaqSchema from '../FaqSchema';
@@ -324,7 +325,7 @@ function PopularServices({ services }: { services: CatalogService[] }) {
   const filteredServices = useMemo(() => {
     const selected =
       activeCategory === 'all' ? services : services.filter((service) => service.category.slug === activeCategory);
-    return [...selected].sort((a, b) => (a.homeOrder ?? Infinity) - (b.homeOrder ?? Infinity)).slice(0, 8);
+    return homeOrder(selected).slice(0, 8);
   }, [activeCategory, services]);
 
   return (

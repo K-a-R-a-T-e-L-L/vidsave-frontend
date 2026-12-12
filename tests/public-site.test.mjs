@@ -29,6 +29,7 @@ const routes = [
 const indexable = routes.filter((route) => !['/projects', '/blog'].includes(route));
 const published = fixture.services.map((service, i) => ({
   ...service,
+  updatedAt: '2026-10-01T09:00:00.000Z',
   status: 'published',
   pageContent: {
     sections: [{ title: 'Об услуге ' + i, text: 'Пояснение из редактора' }],
@@ -163,6 +164,10 @@ test.before(async () => {
         res.end(
           JSON.stringify({ services: 23, categories: 7, posts: 0, drafts: 0, projects: 0, leads: 0, recent: [] }),
         );
+        return;
+      }
+      if (route === '/api/admin/cms/home' && req.method === 'PATCH') {
+        res.end(JSON.stringify(body));
         return;
       }
       if (route === '/api/admin/cms/contacts') {
@@ -774,9 +779,50 @@ test('city landings resolve published prices and order options on all ten canoni
   await page('/goroda/unknown-city', 404);
 });
 
+test('sitemap dates follow relevant published records and stay stable on unrelated edits', async () => {
+  const post = {
+    id: 'selected',
+    slug: 'selected',
+    title: 'Test',
+    status: 'published',
+    updatedAt: '2026-10-03T10:45:00.000Z',
+    categories: [{ id: 'category' }],
+  };
+  const project = { ...post, slug: 'example', id: 'project', updatedAt: '2026-10-05T11:00:00.000Z' };
+  const category = { ...post, id: 'category', slug: 'subject', updatedAt: '2026-10-01T11:00:00.000Z' };
+  const dates = async () =>
+    new Map(
+      [...(await page('/sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(
+        ([, url, stamp]) => [new URL(url).pathname, stamp],
+      ),
+    );
+  publicContent.posts.push(post);
+  publicContent.projects.push(project);
+  publicContent['blog-categories'].push(category);
+  try {
+    const before = await dates();
+    assert.equal(before.get('/blog'), post.updatedAt);
+    assert.equal(before.get('/blog/category/subject'), post.updatedAt);
+    assert.equal(before.get('/projects'), project.updatedAt);
+    post.updatedAt = '2026-11-02T08:00:00.000Z';
+    const after = await dates();
+    assert.equal(after.get('/blog'), post.updatedAt);
+    assert.equal(after.get('/blog/category/subject'), post.updatedAt);
+    for (const key of ['/about', '/contacts', '/projects', '/goroda/topki'])
+      assert.equal(before.get(key), after.get(key));
+    assert.deepEqual(await dates(), after);
+  } finally {
+    publicContent.posts.pop();
+    publicContent.projects.pop();
+    publicContent['blog-categories'].pop();
+  }
+});
+
 test('sitemap, robots and YML retain public semantics and omit empty sections and private routes', async () => {
   const sitemap = await page('/sitemap.xml');
   assert.equal((sitemap.match(/<url>/g) ?? []).length, 43);
+  assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, 43);
+  assert.doesNotMatch(sitemap, /Invalid Date/);
   const directory = (await page('/sitemap')).match(/<main[\s\S]*?<\/main>/)?.[0];
   for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const path = new URL(url).pathname;
@@ -861,6 +907,23 @@ test(
         assert.equal((await context.request.get(origin + route)).status(), 404);
       for (const route of ['pages', 'settings', 'seo', 'media'])
         assert.equal((await context.request.get(origin + '/api/admin/cms/' + route)).status(), 404);
+      await page.goto(origin + '/admin/home', { waitUntil: 'networkidle' });
+      const block = page.locator('[data-block="services"]');
+      const switches = block.locator('input[type=checkbox]');
+      assert.equal(await switches.count(), published.length);
+      await switches.nth(0).press('Space');
+      await switches.nth(1).press('Space');
+      await block.getByRole('button', { name: /^Ниже/ }).first().click();
+      const saveHome = page.waitForResponse(
+        (r) => r.url().endsWith('/api/admin/cms/home') && r.request().method() === 'PATCH',
+      );
+      await page.getByRole('button', { name: 'Сохранить подборку' }).click();
+      assert.deepEqual(await (await saveHome).json(), {
+        posts: [],
+        projects: [],
+        services: [published[1].id, published[0].id],
+      });
+      await page.getByText('Подборка сохранена', { exact: true }).waitFor();
       await page.goto(origin + '/admin/settings', { waitUntil: 'networkidle' });
       assert.equal(await page.locator('h1').innerText(), 'Контакты и услуги');
       assert.equal(await page.locator('input[type=file]').count(), 0);

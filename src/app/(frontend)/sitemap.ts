@@ -1,3 +1,4 @@
+import { latest, sectionDates } from '@/app/lib/sitemap-dates';
 import { getSitemapContent } from '@/app/lib/sitemap-content';
 import { absoluteUrl, buildSitemapEntries } from '@/app/lib/site';
 import { cityPath, serviceCities } from '@/app/lib/service-area';
@@ -5,23 +6,34 @@ import { cityPath, serviceCities } from '@/app/lib/service-area';
 export const dynamic = 'force-dynamic';
 
 const sitemap = async () => {
-  const { services, posts, projects, categories, hidden } = await getSitemapContent();
+  const content = await getSitemapContent();
+  const { services, posts, projects, categories, hidden } = content;
+  const dates = sectionDates(content);
+  const section = (path: string) => ({ url: absoluteUrl(path), lastModified: dates.get(path) });
   const base = buildSitemapEntries(
     services.map((service) => ({ serviceName: service.slug, updatedAt: service.updatedAt })),
   ).filter((entry) => !hidden.has(new URL(entry.url).pathname));
   return [
-    ...base,
-    ...serviceCities.map(({ slug }) => ({ url: absoluteUrl(cityPath(slug)) })),
-    ...(posts.length ? [{ url: absoluteUrl('/blog') }] : []),
-    ...(projects.length ? [{ url: absoluteUrl('/projects') }] : []),
-    ...posts.map((post) => ({ url: absoluteUrl('/blog/' + post.slug), lastModified: new Date(post.updatedAt) })),
+    ...base.map((entry) => ({
+      ...entry,
+      lastModified:
+        dates.get(new URL(entry.url).pathname) ??
+        ('lastModified' in entry && entry.lastModified instanceof Date ? latest(entry.lastModified) : undefined),
+    })),
+    ...serviceCities.map(({ slug }) => section(cityPath(slug))),
+    ...(posts.length ? [section('/blog')] : []),
+    ...(projects.length ? [section('/projects')] : []),
+    ...posts.map((post) => ({ url: absoluteUrl('/blog/' + post.slug), lastModified: latest(post.updatedAt) })),
     ...projects.map((project) => ({
       url: absoluteUrl('/projects/' + project.slug),
-      lastModified: new Date(project.updatedAt),
+      lastModified: latest(project.updatedAt),
     })),
     ...categories.map((category) => ({
       url: absoluteUrl('/blog/category/' + category.slug),
-      lastModified: new Date(category.updatedAt),
+      lastModified: latest(
+        category.updatedAt,
+        ...posts.filter((p) => p.categories?.some((c) => c.id === category.id)).map((p) => p.updatedAt),
+      ),
     })),
   ];
 };

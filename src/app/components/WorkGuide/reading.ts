@@ -16,6 +16,10 @@ export async function optionalList(kind: 'posts' | 'projects') {
 
 export async function getReading() {
   const [posts, projects] = await Promise.all([optionalList('posts'), optionalList('projects')]);
+  return selectReading(posts, projects);
+}
+
+export function selectReading(posts: ContentItem[], projects: ContentItem[]) {
   const byId = new Map(posts.map((post) => [post.id, post]));
   return (services: CatalogService[], limit = 6): Reading => {
     const articleIds = [...new Set(services.flatMap((item) => item.pageContent?.postIds ?? []))];
