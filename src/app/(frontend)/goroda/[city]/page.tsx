@@ -24,6 +24,8 @@ import { servicesForDirection } from '@/app/lib/catalog-format';
 import { getCmsBootstrap, siteMetadata } from '@/app/lib/cms';
 import { absoluteUrl } from '@/app/lib/site';
 import { cityPath, serviceCities } from '@/app/lib/service-area';
+import { optionalList } from '@/app/components/WorkGuide/reading';
+
 import styles from './styles.module.scss';
 
 type Props = { params: Promise<{ city: string }> };
@@ -53,7 +55,13 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CityPage({ params }: Props) {
   const city = cityContent((await params).city);
-  const [services, { settings }] = await Promise.all([getPublishedServices(), getCmsBootstrap()]);
+  const [services, { settings }, posts] = await Promise.all([
+    getPublishedServices(),
+    getCmsBootstrap(),
+    optionalList('posts'),
+  ]);
+  const brief = settings.cityBriefs?.find((item) => item.city === city.slug);
+  const article = posts.find((post) => post.id === brief?.postId);
   const prices = (direction: 'surveillance' | 'climate' | 'electrical') =>
     servicesForDirection(services, direction).slice(0, 3);
   return (
@@ -213,10 +221,16 @@ export default async function CityPage({ params }: Props) {
           <section className={styles.visit}>
             <Artwork src="/images/surveillance/region" width={1200} height={800} />
             <div>
-              <h2>Выезд по вашему адресу</h2>
+              <h2>{brief?.title || 'Выезд по вашему адресу'}</h2>
+              {brief?.advice && <p>{brief.advice}</p>}
+              {article && (
+                <p>
+                  <Link href={'/blog/' + article.slug}>{article.title}</Link>
+                </p>
+              )}
               <p>
-                В заявке укажите улицу, тип объекта и удобное время для связи. Обсудим детали и согласуем выезд{' '}
-                {city.location}.
+                Укажите адрес объекта и удобное время для связи. Сроки и стоимость выезда {city.location} согласуем до
+                начала работ.
               </p>
               {city.slug === 'kemerovo' && (
                 <p>

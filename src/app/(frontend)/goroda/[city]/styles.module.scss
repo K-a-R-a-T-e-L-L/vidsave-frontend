@@ -377,13 +377,29 @@
     column-gap: 10px;
   }
   .visit {
-    grid-template-columns: 68px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visit picture {
+    display: none;
   }
   .visit h2 {
     font-size: 1.4rem;
   }
   .visit > a {
+    grid-column: 1;
     white-space: normal;
+  }
+}
+@media (max-width: 380px) {
+  .nav .thumb {
+    display: none;
+  }
+  .split [data-catalog-row],
+  .climatePrices [data-catalog-row] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    overflow-wrap: anywhere;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,10 @@
+import Link from 'next/link';
 import { siteMetadata, getCmsBootstrap } from '@/app/lib/cms';
+import { Actions, WorkSteps, Terms } from '../service-blocks';
+import FaqSchema from '@/app/components/FaqSchema';
+import { IconCheck } from '@tabler/icons-react';
+import { ReadingLinks } from '@/app/components/WorkGuide';
+import { getReading } from '@/app/components/WorkGuide/reading';
 import Image from '@/app/components/MediaImage';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -6,16 +12,18 @@ import { getPublishedServices } from '@/app/lib/catalog';
 import { catalogServicePrice } from '@/app/lib/catalog-format';
 import { absoluteUrl, siteConfig, toMetaDescription } from '@/app/lib/site';
 import { PageSection, PublicPage, ServicePreview } from '@/app/components/PublicPage';
-import styles from '@/app/components/PublicPage/styles.module.scss';
+import styles from '../services.module.scss';
 type Props = { params: Promise<{ serviceName: string }> };
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { serviceName } = await params;
   const service = (await getPublishedServices()).find((item) => item.slug === serviceName);
   if (!service) notFound();
+  const description = service.description.trim() || service.name;
+  const priced = catalogServicePrice(service) + '. ' + description;
   return await siteMetadata(
-    service.seoTitle?.trim() || service.name + ' в Кемерово',
-    service.seoDescription?.trim() || toMetaDescription(service.name + '. ' + service.description),
+    service.seoTitle?.trim() || service.name + ' в Кемерове',
+    service.seoDescription?.trim() || toMetaDescription(priced.length <= 155 ? priced : description),
     '/services/' + service.slug,
     service.imagePath ? { url: service.imagePath, alt: service.imageAlt || service.name } : undefined,
   );
@@ -25,7 +33,16 @@ export default async function Page({ params }: Props) {
   const services = await getPublishedServices();
   const service = services.find((item) => item.slug === serviceName);
   if (!service) notFound();
-  const { settings } = await getCmsBootstrap();
+  const [{ settings }, reading] = await Promise.all([getCmsBootstrap(), getReading()]);
+  const resources = reading([service]);
+  const content = service.pageContent;
+  const faq = content?.faq.map((row) => ({ question: row.title, answer: row.text })) ?? [];
+  const scope = content?.scope.split('\n').filter((line) => line.trim()) ?? [];
+  const related = (content?.relatedIds ?? []).flatMap(
+    (id) => services.find((s) => s.id === id && id !== service.id) ?? [],
+  );
+  const actions = <Actions phone={settings.phone} label={content?.ctaLabel.trim() || settings.catalogCta} />;
+  const steps = content?.steps.trim() || settings.catalogSteps;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -73,43 +90,76 @@ export default async function Page({ params }: Props) {
           }
         : {}),
   };
-  const related = services
-    .filter((item) => item.id !== service.id && item.category.id === service.category.id)
-    .slice(0, 3);
   return (
     <PublicPage
       title={service.name}
-      description={service.category.name}
+      description={service.description}
       path={'/services/' + service.slug}
       crumbs={[
         { label: 'Услуги', href: '/services' },
         { label: service.name, href: '/services/' + service.slug },
       ]}
+      hero={
+        <section className={styles.hero} aria-label="Описание услуги">
+          <div className={styles.copy}>
+            <Link className={styles.kicker} href={'/services?category=' + encodeURIComponent(service.category.slug)}>
+              {service.category.name}
+            </Link>
+            <h1>{service.name}</h1>
+            <p>{service.description}</p>
+            <strong className={styles.price}>{catalogServicePrice(service)}</strong>
+            {actions}
+          </div>
+          {service.imagePath && (
+            <div className={styles.photo}>
+              <Image
+                src={service.imagePath}
+                alt={service.imageAlt || service.name}
+                fill
+                priority
+                sizes="(max-width: 800px) 94vw, (max-width: 1300px) 46vw, 580px"
+              />
+            </div>
+          )}
+        </section>
+      }
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <section className={styles.detail} aria-label="Состав и стоимость услуги">
-        {service.imagePath && (
-          <div className={styles.detailImage}>
-            <Image
-              src={service.imagePath}
-              alt={service.imageAlt || service.name}
-              fill
-              sizes="(max-width: 700px) 90vw, 50vw"
-              priority
-            />
-          </div>
-        )}
-        <div className={styles.detailCopy}>
-          <strong className={styles.price}>{catalogServicePrice(service)}</strong>
+      <Terms settings={settings} />
+      {(scope.length > 0 || service.details?.trim() || !!service.tariffs?.length) && (
+        <section className={styles.split} aria-label="Состав и стоимость услуги">
+          {(scope.length > 0 || service.details?.trim()) && (
+            <div>
+              {!!scope.length && (
+                <>
+                  <h2>Состав работ</h2>
+                  <ul className={styles.scope}>
+                    {scope.map((line, i) => (
+                      <li key={i}>
+                        <IconCheck size={21} aria-hidden />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {service.details?.trim() && (
+                <>
+                  <h2>Что учесть при расчёте</h2>
+                  <p>{service.details}</p>
+                </>
+              )}
+            </div>
+          )}
           {!!service.tariffs?.length && (
-            <section aria-label="Тарифы">
+            <section className={styles.prices} aria-label="Тарифы">
               <h2>Стоимость работ</h2>
-              <dl className="service-tariffs">
-                {service.tariffs.map((row, index) => (
-                  <div key={index}>
+              <dl>
+                {service.tariffs.map((row, i) => (
+                  <div key={i}>
                     <dt>{row.label}</dt>
                     <dd>
                       {catalogServicePrice({
@@ -123,19 +173,44 @@ export default async function Page({ params }: Props) {
               </dl>
             </section>
           )}
-          <h2>Описание услуги</h2>
-          <p>{service.description}</p>
-          {service.details?.trim() && (
-            <>
-              <h2>Дополнительные сведения</h2>
-              <p>{service.details}</p>
-            </>
-          )}
+        </section>
+      )}
+      {content?.sections.map((block, i) => (
+        <section key={i} className={styles.story}>
+          <h2>{block.title}</h2>
+          <p>{block.text}</p>
+        </section>
+      ))}
+      <WorkSteps steps={steps} />
+      {!!faq.length && (
+        <section className={styles.questions}>
+          <h2>Вопросы и ответы</h2>
+          <FaqSchema items={faq} />
+          <div>
+            {faq.map((row, i) => (
+              <details key={i} open={i === 0}>
+                <summary>{row.question}</summary>
+                <p>{row.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+      <aside className={styles.band}>
+        <div>
+          <h2>Нужен расчёт по объекту?</h2>
+          {content?.ctaText.trim() && <p>{content.ctaText}</p>}
         </div>
-      </section>
+        {actions}
+      </aside>
+      {(resources.articles.length > 0 || resources.projects.length > 0) && (
+        <PageSection title="Материалы по теме">
+          <ReadingLinks {...resources} />
+        </PageSection>
+      )}
       {related.length > 0 && (
-        <PageSection title="Другие услуги этого направления">
-          <ServicePreview services={related} />
+        <PageSection title="Сопутствующие услуги">
+          <ServicePreview services={related} compact />
         </PageSection>
       )}
     </PublicPage>

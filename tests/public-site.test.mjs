@@ -26,7 +26,25 @@ const routes = [
   '/contacts',
 ];
 const indexable = routes.filter((route) => !['/projects', '/blog'].includes(route));
-const published = fixture.services.map((service) => ({ ...service, status: 'published' }));
+const published = fixture.services.map((service, i) => ({
+  ...service,
+  status: 'published',
+  pageContent: {
+    sections: [{ title: 'Об услуге ' + i, text: 'Пояснение из редактора' }],
+    faq: [{ title: 'Что входит в услугу ' + i + '?', text: 'Ответ из редактора' }],
+    scope: 'Осмотр\nРасчёт стоимости',
+    steps: 'Заявка\nМонтаж',
+    ctaLabel: 'Уточнить цену',
+    ctaText: 'Согласуем детали',
+    postIds: [],
+    relatedIds: [
+      (service.slug === 'ustanovka-ip-kamer'
+        ? fixture.services.find((s) => s.slug === 'podklyuchenie-setevogo-poe-kommutatora')
+        : fixture.services[(i + 1) % fixture.services.length]
+      ).id,
+    ],
+  },
+}));
 // Never write to the real backend or database. Status filtering is exercised in this fixture.
 const records = [
   ...published,
@@ -49,6 +67,18 @@ const testAccess = [
   'fixture',
 ].join('.');
 const contactKeys = [
+  'cityBriefs',
+  'serviceExamples',
+  'workWarranty',
+  'workVisit',
+  'workContract',
+  'catalogIntro',
+  'catalogHeading',
+  'catalogText',
+  'catalogCta',
+  'catalogSteps',
+  'catalogSeoTitle',
+  'catalogSeoDescription',
   'phone',
   'additionalPhone',
   'email',
@@ -66,6 +96,11 @@ const contactKeys = [
   'avito',
 ];
 let adminContacts = Object.fromEntries(contactKeys.map((k) => [k, content.settings[k]]));
+Object.assign(adminContacts, {
+  workWarranty: 'Гарантия на работы — 3 года.',
+  workVisit: 'Стоимость выезда и замера рассчитываем индивидуально',
+  workContract: 'Заключаем договор. Для организаций доступна безналичная оплата.',
+});
 const adminPosts = new Map(),
   adminProjects = new Map(),
   adminMedia = new Map();
@@ -426,7 +461,70 @@ test('audience catalog follows publication while object guidance and enquiry sta
   }
 });
 
+test('home describes all three trades and the agreed terms for work', async () => {
+  const html = await page('/');
+  const hero = html.match(/<section[^>]+id="home"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(hero, /Видеонаблюдение,[\s\S]*кондиционеры[\s\S]*и электромонтаж/);
+  assert.ok(hero.includes('Гарантия на работы — 3 года.'));
+  assert.ok(html.includes('Для организаций доступна безналичная оплата.'));
+  assert.ok(html.includes('Стоимость выезда и замера рассчитываем индивидуально'));
+});
+
+test('catalog copy and service blocks can be changed or cleared in the CMS', async () => {
+  const service = published[0];
+  const previous = service.pageContent;
+  const settings = adminContacts;
+  try {
+    adminContacts = {
+      ...settings,
+      catalogHeading: 'Как выбрать монтаж',
+      catalogText: 'Текст о расчёте из редактора',
+      catalogSteps: 'Уточняем задачу\nГотовим смету',
+      catalogCta: 'Получить расчёт',
+      catalogSeoTitle: 'Цены из каталога',
+      catalogSeoDescription: 'Описание для каталога',
+    };
+    const catalog = await page('/services');
+    assert.match(catalog, /<title>Цены из каталога/);
+    assert.equal(attribute(catalog, 'description'), adminContacts.catalogSeoDescription);
+    assert.ok(catalog.includes('<h2>Как выбрать монтаж</h2>'));
+    service.pageContent = null;
+    const html = await page('/services/' + service.slug);
+    assert.ok(!html.includes('<summary>' + previous.faq[0].title + '</summary>'));
+    assert.ok(!html.includes('Пояснение из редактора'));
+    assert.ok(html.includes('Уточняем задачу'));
+    assert.ok(html.includes('Получить расчёт'));
+    assert.ok(html.includes('href="#request"'));
+  } finally {
+    adminContacts = settings;
+    service.pageContent = previous;
+  }
+});
+
+test('service recommendations disappear when unpublished and manual SEO wins', async () => {
+  const camera = published.find((item) => item.slug === 'ustanovka-ip-kamer');
+  const paired = published.find((item) => item.slug === 'podklyuchenie-setevogo-poe-kommutatora');
+  const previous = { seoTitle: camera.seoTitle, seoDescription: camera.seoDescription };
+  const status = paired.status;
+  const route = '/services/' + camera.slug;
+  const link = 'href="/services/' + paired.slug + '"';
+  try {
+    assert.ok((await page(route)).includes(link));
+    paired.status = 'hidden';
+    camera.seoTitle = 'Заголовок из каталога';
+    camera.seoDescription = 'Описание из каталога';
+    const html = await page(route);
+    assert.ok(!html.includes(link));
+    assert.ok(html.includes('<title>Заголовок из каталога'));
+    assert.equal(attribute(html, 'description'), camera.seoDescription);
+  } finally {
+    paired.status = status;
+    Object.assign(camera, previous);
+  }
+});
+
 test('all 23 existing service URLs and prices survive; hidden, draft and unknown slugs return 404', async () => {
+  const questions = new Set();
   assert.equal(published.length, 23);
   const catalog = await page('/services');
   for (const service of published) {
@@ -436,6 +534,19 @@ test('all 23 existing service URLs and prices survive; hidden, draft and unknown
     assert.ok(html.includes(`href="https://recsave.ru/services/${service.slug}"`));
     assert.ok(html.includes(service.imagePath));
     assert.ok(html.includes('Описание услуги'));
+    const details = html.split('aria-label="Описание услуги"')[1]?.split('</main>')[0] ?? '';
+    const question = details.match(/<summary>([^<]+\?)<\/summary>/)?.[1];
+    assert.equal(question, service.pageContent.faq[0].title);
+    assert.ok(details.includes('Уточнить цену'));
+    assert.ok(details.includes('Пояснение из редактора'));
+    assert.ok(question, service.slug);
+    assert.ok(!questions.has(question), question);
+    questions.add(question);
+    assert.ok(html.includes('Гарантия на работы — 3 года.'));
+    assert.ok(details.includes('Заключаем договор.'));
+    assert.ok(details.includes('href="#request"'));
+    const companion = published.find((item) => item.id === service.pageContent.relatedIds[0]);
+    assert.ok(details.includes('href="/services/' + companion.slug + '"'), service.slug);
     const amount = service.priceRub.split('.')[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
     assert.ok(
       html.includes(`${service.priceMode === 'from' ? 'от ' : ''}${amount} ₽ / ${service.unitLabel}`),
@@ -544,23 +655,119 @@ test('published service tariffs drive the visible table and structured offers', 
   }
 });
 
+test('landing and service guides follow published articles, project associations and current prices', async () => {
+  const camera = records.find((item) => item.slug === 'ustanovka-ip-kamer');
+  const cable = records.find((item) => item.slug === 'prokladka-kabelya-utp-cat-5e');
+  const previousExamples = adminContacts.serviceExamples;
+  adminContacts.serviceExamples = [
+    {
+      direction: 'surveillance',
+      title: 'Две IP-камеры и 20 метров кабеля',
+      sum: true,
+      rows: [
+        { id: camera.id, unit: 'камера', quantity: 2 },
+        { id: cable.id, unit: 'м', quantity: 20 },
+      ],
+    },
+  ];
+  const savedCamera = { ...camera };
+  const savedCable = { ...cable };
+  const article = {
+    id: randomUUID(),
+    slug: 'gde-postavit-kamery-v-chastnom-dome',
+    title: 'Выбор мест для камер',
+    status: 'published',
+  };
+  const project = {
+    id: randomUUID(),
+    slug: 'test-camera',
+    title: 'Монтаж у входа',
+    services: [{ id: camera.id }],
+    status: 'published',
+  };
+  const mixedProjects = ['outdoor', 'indoor'].map((slug) => ({
+    ...project,
+    id: randomUUID(),
+    slug,
+    services: [{ id: cable.id }, { id: randomUUID() }],
+  }));
+  publicContent.posts.push(article);
+  publicContent.projects.push(...mixedProjects, project);
+  try {
+    Object.assign(camera, {
+      pageContent: { ...camera.pageContent, postIds: [article.id] },
+      unitLabel: 'камера',
+      tariffs: [
+        { label: 'Высоко', priceRub: '3500' },
+        { label: 'До 3 м', priceRub: '2800' },
+      ],
+    });
+    Object.assign(cable, {
+      category: { ...cable.category, direction: 'surveillance' },
+      priceRub: '60',
+      priceMode: 'fixed',
+      unitLabel: 'м',
+    });
+    const landing = await page('/videonablyudenie');
+    assert.ok(landing.includes('6\u00a0800 ₽'));
+    for (const html of [landing, await page('/services/' + camera.slug)]) {
+      assert.ok(html.includes('href="/blog/' + article.slug + '"'));
+      assert.ok(html.includes('href="/projects/' + project.slug + '"'));
+    }
+    const unrelated = await page('/services/obsluzhivanie-kondicionera');
+    assert.ok(!unrelated.includes('href="/projects/' + project.slug + '"'));
+    cable.priceRub = '75';
+    assert.ok((await page('/videonablyudenie')).includes('7\u00a0100 ₽'));
+    cable.status = 'hidden';
+    article.status = 'draft';
+    project.status = 'draft';
+    for (const html of [await page('/videonablyudenie'), await page('/services/' + camera.slug)]) {
+      assert.ok(!html.includes('Две IP-камеры и 20 метров кабеля'));
+      assert.ok(!html.includes('href="/blog/' + article.slug + '"'));
+      assert.ok(!html.includes('href="/projects/' + project.slug + '"'));
+    }
+  } finally {
+    publicContent.posts.splice(publicContent.posts.indexOf(article), 1);
+    publicContent.projects.splice(publicContent.projects.indexOf(mixedProjects[0]), mixedProjects.length + 1);
+    adminContacts.serviceExamples = previousExamples;
+    Object.assign(camera, savedCamera);
+    if (!('tariffs' in savedCamera)) delete camera.tariffs;
+    Object.assign(cable, savedCable);
+  }
+});
+
 test('city landings resolve published prices and order options on all ten canonical URLs', async () => {
   const cityUrls = [
     ...(await page('/sitemap.xml')).matchAll(/<loc>(https:\/\/recsave\.ru\/goroda\/[^<]+)<\/loc>/g),
   ].map((match) => new URL(match[1]));
   assert.equal(cityUrls.length, 10);
   const headings = new Set();
-  for (const url of cityUrls) {
-    const html = await page(url.pathname);
-    const heading = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
-    assert.ok(heading);
-    headings.add(heading);
-    assert.ok(html.includes(`rel="canonical" href="${url.href}"`));
-    assert.equal((html.match(/data-catalog-row=/g) ?? []).length, 9);
-    assert.ok(html.includes('Купить кондиционер с установкой'));
-    assert.ok(html.includes('Установить свой кондиционер'));
-    assert.ok(html.includes('href="/projects"'));
+  const visits = new Set();
+  const previousBriefs = adminContacts.cityBriefs;
+  adminContacts.cityBriefs = cityUrls.map((url) => ({
+    city: url.pathname.split('/').pop(),
+    title: 'Как согласовать выезд ' + url.pathname,
+    advice: 'Подсказка из редактора',
+  }));
+  try {
+    for (const url of cityUrls) {
+      const html = await page(url.pathname);
+      const heading = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
+      assert.ok(heading);
+      headings.add(heading);
+      assert.ok(html.includes(`rel="canonical" href="${url.href}"`));
+      assert.equal((html.match(/data-catalog-row=/g) ?? []).length, 9);
+      assert.ok(html.includes('Купить кондиционер с установкой'));
+      assert.ok(html.includes('Установить свой кондиционер'));
+      assert.ok(html.includes('href="/projects"'));
+      assert.ok(html.includes('Подсказка из редактора'));
+      const visit = [...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]);
+      visits.add(visit.join('|'));
+    }
+  } finally {
+    adminContacts.cityBriefs = previousBriefs;
   }
+  assert.equal(visits.size, 10);
   assert.equal(headings.size, 10);
   await page('/goroda/unknown-city', 404);
 });
@@ -647,7 +854,7 @@ test(
       for (const route of ['pages', 'settings', 'seo', 'media'])
         assert.equal((await context.request.get(origin + '/api/admin/cms/' + route)).status(), 404);
       await page.goto(origin + '/admin/settings', { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('h1').innerText(), 'Контактные данные');
+      assert.equal(await page.locator('h1').innerText(), 'Контакты и услуги');
       assert.equal(await page.locator('input[type=file]').count(), 0);
       assert.equal(await page.locator('.tiptap').count(), 0);
       await page.getByRole('textbox', { name: 'Основной телефон', exact: true }).fill('8-900-777-66-55');
@@ -1125,7 +1332,7 @@ test(
           assert.equal(response.status(), 200);
           await page.evaluate(() => document.fonts.ready);
           assert.equal(await page.locator('h1').count(), 1);
-          assert.match(await page.locator('h1').innerText(), /Надёжное/);
+          assert.match(await page.locator('h1').innerText(), /Видеонаблюдение,\s+кондиционеры\s+и электромонтаж/i);
           assert.equal(await page.locator('main').count(), 1);
           assert.equal(await page.locator('#solutions h2').count(), 3);
           assert.equal(await page.locator('html').getAttribute('data-mantine-color-scheme'), theme);

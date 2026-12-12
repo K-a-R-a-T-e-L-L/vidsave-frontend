@@ -37,7 +37,7 @@ const navigation = [
   ['blog-categories', 'Категории блога', IconCategory],
   ['projects', 'Портфолио', IconBuilding],
   ['leads', 'Заявки', IconMail],
-  ['settings', 'Контакты', IconSettings],
+  ['settings', 'Контакты и услуги', IconSettings],
   ['admins', 'Администраторы', IconUsers],
 ] as const;
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -90,7 +90,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             />
             <div>
               <Text fw={800}>{current}</Text>
-              <Breadcrumbs styles={{ breadcrumb: { fontSize: 12 } }}>
+              <Breadcrumbs visibleFrom="xs" styles={{ breadcrumb: { fontSize: 12 } }}>
                 <Link href="/admin">Панель управления</Link>
                 <Text size="xs">{current}</Text>
               </Breadcrumbs>

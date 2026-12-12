@@ -1,4 +1,6 @@
 import TradeProcess from '@/app/components/TradeProcess';
+import WorkGuide from '@/app/components/WorkGuide';
+import { getReading } from '@/app/components/WorkGuide/reading';
 import CityLinks from '@/app/components/CityLinks';
 import { HeroBackdrop, HeroControls, PricingColumns } from '@/app/components/LandingPrimitives';
 import ClimateBenefits from './ClimateBenefits';
@@ -19,7 +21,8 @@ import type { CSSProperties } from 'react';
 
 export default async function TradePage({ kind }: { kind: TradeKind }) {
   const data = tradeContent[kind];
-  const services = servicesForDirection(await getPublishedServices(), kind);
+  const [catalog, reading] = await Promise.all([getPublishedServices(), getReading()]);
+  const services = servicesForDirection(catalog, kind);
   const photoStyle = {
     '--trade-photo-light': `url('/images/home-v2/${data.lightMedia}.webp')`,
     '--trade-photo-dark': `url('/images/home-v2/${data.media}.webp')`,
@@ -132,6 +135,7 @@ export default async function TradePage({ kind }: { kind: TradeKind }) {
               <ActionLink href="#request">Обсудить стоимость ↗</ActionLink>
             </aside>
           </PricingColumns>
+          <WorkGuide kind={kind} services={services} reading={reading(services, 4)} />
           {services.length > 0 && (
             <div className={styles.catalog}>
               <h3>Отдельные работы из каталога</h3>

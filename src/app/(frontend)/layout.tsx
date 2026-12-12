@@ -65,6 +65,9 @@ export default async function RootLayout({
   void privacyBody;
   void consentBody;
   void additionalEmail;
+  // Only the server-rendered city and trade pages need these records.
+  delete publicSettings.cityBriefs;
+  delete publicSettings.serviceExamples;
   return (
     <html lang="ru" {...mantineHtmlProps} className={`${manropeCyrillic.variable} ${manropeLatin.variable}`}>
       <head>

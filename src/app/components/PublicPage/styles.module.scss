@@ -424,6 +424,30 @@
 .editorial {
   width: min(calc(100% - 128px), 1280px);
 }
+@media (max-width: 768px) {
+  .hero:has(.heroDirections) {
+    padding-block: 18px 4px;
+    .heroImage {
+      display: none;
+    }
+    h1 {
+      font-size: clamp(30px, 8vw, 40px);
+      margin: 10px 0;
+    }
+    p {
+      font-size: 16px;
+    }
+    .heroDirections {
+      gap: 6px;
+      margin-top: 16px;
+    }
+    .heroDirections a {
+      font-size: 14px;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+  }
+}
 .editorial .hero {
   padding: 26px 0 44px;
   gap: 40px;

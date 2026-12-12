@@ -24,7 +24,7 @@ export default function FeedbackSection() {
           <a href={'mailto:' + settings.email}>
             <IconMail size={19} />
             <span>
-              <small>Почта</small>
+              <small>Почта для фото и планов</small>
               <strong>{settings.email}</strong>
             </span>
           </a>

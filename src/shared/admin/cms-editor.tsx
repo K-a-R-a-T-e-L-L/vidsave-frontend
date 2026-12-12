@@ -27,7 +27,8 @@ import { MediaPicker } from './media-picker';
 import { RichEditor } from './rich-editor';
 import { RichContent } from '@/app/components/RichContent';
 import type { RichNode } from '@/app/lib/cms-types';
-import type { ServiceTariff } from '@/app/lib/catalog-types';
+import type { ServiceTariff, ServicePage } from '@/app/lib/catalog-types';
+import { CatalogSettings, ServiceContent } from './service-content';
 
 export type Resource =
   | 'services'
@@ -63,7 +64,7 @@ const labels: Record<Resource, string> = {
   posts: 'Статья',
   'blog-categories': 'Категория блога',
   projects: 'Проект',
-  settings: 'Контактные данные',
+  settings: 'Контакты и услуги',
   leads: 'Заявка',
   admins: 'Администратор',
 };
@@ -283,8 +284,22 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
     const names = fields.map((field) => field.name);
     if (['services', 'service-categories', 'posts', 'projects', 'blog-categories'].includes(resource))
       names.push('slug');
-    if (resource === 'settings') names.push('latitude', 'longitude');
-    else if (resource === 'services') names.push('categoryId', 'status', 'mediaId');
+    if (resource === 'settings')
+      names.push(
+        'latitude',
+        'longitude',
+        'workWarranty',
+        'workVisit',
+        'workContract',
+        'catalogIntro',
+        'catalogHeading',
+        'catalogText',
+        'catalogCta',
+        'catalogSteps',
+        'catalogSeoTitle',
+        'catalogSeoDescription',
+      );
+    else if (resource === 'services') names.push('categoryId', 'status', 'mediaId', 'seoTitle', 'seoDescription');
     else if (resource === 'service-categories') names.push('status');
     else if (resource === 'leads') names.push('status');
     else if (resource === 'posts') names.push('status', 'coverId', 'body', 'categoryIds');
@@ -293,12 +308,17 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
     const result: FormData = Object.fromEntries(
       names.map((name) => [name, form[name] ?? (['sortOrder', 'latitude', 'longitude'].includes(name) ? 0 : '')]),
     );
+    if (resource === 'settings') {
+      result.cityBriefs = form.cityBriefs ?? [];
+      result.serviceExamples = form.serviceExamples ?? [];
+    }
     for (const name of ['coverId', 'mediaId', 'ogImageId']) if (name in result) result[name] = result[name] || null;
     for (const name of ['seoTitle', 'seoDescription'])
       if (name in result && resource !== 'settings') result[name] = result[name] || null;
     if ('homeOrder' in result) result.homeOrder = form.homeOrder || null;
     if (resource === 'services' && result.priceMode === 'on_request') result.priceRub = null;
     if (resource === 'services') {
+      if (form.pageContent) result.pageContent = form.pageContent;
       result.tariffs = tariffs;
       if (tariffs.length) {
         const prices = tariffs.map((row) => Number(row.priceRub));
@@ -367,9 +387,19 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
         <Skeleton height={320} />
       </Stack>
     );
+  const longForm = resource === 'services' || resource === 'settings';
+  const saveButton = (
+    <Button
+      type="submit"
+      loading={saving}
+      disabled={pendingUploads > 0 || (resource === 'services' && !categories.length)}
+    >
+      Сохранить
+    </Button>
+  );
   return (
     <Stack className="admin-panel">
-      <Group justify="space-between">
+      <Group justify="space-between" id="editor-start" tabIndex={-1}>
         <Title order={1}>
           {resource === 'settings'
             ? labels[resource]
@@ -377,12 +407,55 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
         </Title>
         <Link href={'/admin/' + resourceRoutes[resource]}>К списку</Link>
       </Group>
-      {error && (
+      {error && !longForm && (
         <Alert color="red" role="alert">
           {error}
         </Alert>
       )}
       <form onSubmit={save} className="admin-editor">
+        {longForm && (
+          <div className="editor-shortcuts">
+            <select
+              aria-label="Перейти к разделу"
+              value=""
+              onChange={(e) => {
+                const target = document.getElementById(e.currentTarget.value);
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: 'start' });
+              }}
+            >
+              <option disabled value="">
+                К разделу
+              </option>
+              <option value="editor-start">Основное</option>
+              {resource === 'services' ? (
+                <>
+                  <option value="editor-price">Стоимость</option>
+                  <option value="editor-scope">Состав и этапы</option>
+                  <option value="editor-text">Текстовые блоки</option>
+                  <option value="editor-faq">Вопросы и ответы</option>
+                  <option value="editor-links">Связанные материалы</option>
+                  <option value="editor-cta">Заявка</option>
+                  <option value="editor-seo">Вид в поиске</option>
+                </>
+              ) : (
+                <>
+                  <option value="editor-images">Изображения</option>
+                  <option value="editor-terms">Условия работы</option>
+                  <option value="editor-catalog">Каталог услуг</option>
+                  <option value="editor-example">Примеры расчёта</option>
+                  <option value="editor-city">Города выезда</option>
+                </>
+              )}
+            </select>
+            {saveButton}
+            {error && (
+              <Alert color="red" role="alert">
+                {error}
+              </Alert>
+            )}
+          </div>
+        )}
         <Stack gap="lg">
           {resource === 'leads' && (
             <>
@@ -502,7 +575,9 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
           )}
           {resource === 'settings' && (
             <Stack>
-              <Title order={2}>Изображения блога и портфолио</Title>
+              <Title order={2} id="editor-images" tabIndex={-1}>
+                Изображения блога и портфолио
+              </Title>
               <NumberInput
                 label="Высота обложки на компьютере, px"
                 required
@@ -532,7 +607,9 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
           )}
           {resource === 'services' && (
             <>
-              <Title order={2}>Варианты стоимости</Title>
+              <Title order={2} id="editor-price" tabIndex={-1}>
+                Варианты стоимости
+              </Title>
               {tariffs.map((tariff, index) => (
                 <Group key={index} align="end">
                   <TextInput
@@ -606,6 +683,34 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
               )}
             </>
           )}
+          {resource === 'services' && (
+            <>
+              <ServiceContent
+                id={id}
+                value={form.pageContent as ServicePage | null}
+                onChange={(v) => set('pageContent', v)}
+              />
+              <Title order={2} id="editor-seo" tabIndex={-1}>
+                Вид в поиске
+              </Title>
+              <TextInput
+                label="Заголовок в поиске"
+                maxLength={255}
+                description="По умолчанию используется название услуги с городом."
+                value={String(form.seoTitle ?? '')}
+                onChange={(e) => set('seoTitle', e.currentTarget.value)}
+              />
+              <Textarea
+                label="Описание в поиске"
+                description="Оставьте пустым для автоматического описания по данным каталога."
+                autosize
+                minRows={2}
+                value={String(form.seoDescription ?? '')}
+                onChange={(e) => set('seoDescription', e.currentTarget.value)}
+              />
+            </>
+          )}
+          {resource === 'settings' && <CatalogSettings form={form} set={set} />}
           {['posts', 'projects', 'blog-categories'].includes(resource) && (
             <>
               <MediaPicker
@@ -692,13 +797,7 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
             />
           )}
           <Group>
-            <Button
-              type="submit"
-              loading={saving}
-              disabled={pendingUploads > 0 || (resource === 'services' && !categories.length)}
-            >
-              Сохранить
-            </Button>
+            {!longForm && saveButton}
             {['posts', 'projects'].includes(resource) && (
               <Button variant="light" onClick={() => setPreview(true)}>
                 Предпросмотр

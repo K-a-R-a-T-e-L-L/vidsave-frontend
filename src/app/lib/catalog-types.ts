@@ -9,7 +9,19 @@ export type CatalogCategory = {
 };
 
 export type ServiceTariff = { label: string; priceRub: string };
+export type ServiceBlock = { title: string; text: string };
+export type ServicePage = {
+  scope: string;
+  steps: string;
+  sections: ServiceBlock[];
+  faq: ServiceBlock[];
+  postIds: string[];
+  relatedIds: string[];
+  ctaLabel: string;
+  ctaText: string;
+};
 export type CatalogService = {
+  pageContent?: ServicePage | null;
   id: string;
   legacyId: number | null;
   name: string;

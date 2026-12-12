@@ -12,12 +12,15 @@ import { selectSurveillanceServices, surveillanceContent, surveillanceFaq } from
 import HeroSection from './sections/HeroSection';
 import SolutionSection from './sections/SolutionSection';
 import PricingSection from './sections/PricingSection';
+import WorkGuide from '@/app/components/WorkGuide';
+import { getReading } from '@/app/components/WorkGuide/reading';
 import DeliverySection from './sections/DeliverySection';
 import styles from './SurveillancePage.module.scss';
 import Link from 'next/link';
 
 export default async function SurveillancePage() {
-  const services = selectSurveillanceServices(await getPublishedServices());
+  const [catalog, reading] = await Promise.all([getPublishedServices(), getReading()]);
+  const services = selectSurveillanceServices(catalog);
   return (
     <div className={`public-site ${styles.page} ${refresh.page}`}>
       <Header />
@@ -35,7 +38,9 @@ export default async function SurveillancePage() {
           </nav>
           <div className={styles.bodyContent}>
             <SolutionSection />
-            <PricingSection services={services} />
+            <PricingSection services={services}>
+              <WorkGuide kind="surveillance" services={services} reading={reading(services, 4)} />
+            </PricingSection>
             <DeliverySection />
             <section className={styles.faq} aria-labelledby="faq-title">
               <div>

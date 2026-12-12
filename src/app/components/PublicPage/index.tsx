@@ -139,6 +139,7 @@ export function PublicPage({
   image,
   crumbs,
   children,
+  hero,
   article = false,
   afterContent,
 }: {
@@ -148,6 +149,7 @@ export function PublicPage({
   image?: string;
   crumbs?: Crumb[];
   children: ReactNode;
+  hero?: ReactNode;
   article?: boolean;
   afterContent?: ReactNode;
 }) {
@@ -159,14 +161,16 @@ export function PublicPage({
       <main className={`${styles.main} ${editorial ? styles.editorial : ''}`} id="main-content">
         <Breadcrumbs items={crumbs ?? [{ label: title, href: path }]} />
         <Content>
-          <PageHero
-            title={title}
-            description={description}
-            image={pageMedia[path]?.src ?? image}
-            imageAlt={pageMedia[path]?.alt}
-            actions={editorial}
-            pagePath={path}
-          />
+          {hero ?? (
+            <PageHero
+              title={title}
+              description={description}
+              image={pageMedia[path]?.src ?? image}
+              imageAlt={pageMedia[path]?.alt}
+              actions={editorial}
+              pagePath={path}
+            />
+          )}
           {editorial && <div id="page-content" className={styles.contentAnchor} />}
           {children}
         </Content>

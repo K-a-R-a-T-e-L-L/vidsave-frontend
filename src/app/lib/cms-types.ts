@@ -31,6 +31,15 @@ export type CmsPage = {
   ogImageId: string | null;
   updatedAt: string;
 };
+export type CityBrief = { city: string; title: string; advice: string; postId: string | null };
+export type ServiceExample = {
+  direction: 'surveillance' | 'climate' | 'electrical';
+  title: string;
+  intro: string;
+  note: string;
+  sum: boolean;
+  rows: { id: string | null; quantity: number; unit: string }[];
+};
 export type Settings = Record<
   | 'companyName'
   | 'phone'
@@ -58,6 +67,18 @@ export type Settings = Record<
   | 'policyVersion',
   string
 > & {
+  cityBriefs?: CityBrief[];
+  serviceExamples?: ServiceExample[];
+  workWarranty?: string;
+  workVisit?: string;
+  workContract?: string;
+  catalogIntro?: string;
+  catalogHeading?: string;
+  catalogText?: string;
+  catalogCta?: string;
+  catalogSteps?: string;
+  catalogSeoTitle?: string;
+  catalogSeoDescription?: string;
   coverHeight?: number;
   mobileCoverHeight?: number;
   galleryRatio?: string;

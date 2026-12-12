@@ -27,7 +27,6 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { catalogServicePrice } from '@/app/lib/catalog-format';
 import type { ContentItem } from '@/app/lib/cms-types';
 import type { CatalogService } from '@/app/lib/catalog-types';
-import { companyData, contactData } from '@/app/lib/site';
 
 import type { CatalogCategory } from '@/app/lib/catalog-types';
 import styles from './styles.module.scss';
@@ -44,27 +43,39 @@ const categories = [
   },
   {
     title: 'Кондиционеры',
-    text: 'Установка и обслуживание оборудования для климатических задач.',
+    text: 'Прокладываем трассу во время ремонта, устанавливаем и обслуживаем сплит-системы.',
     icon: <IconSnowflake size={24} />,
   },
   {
     title: 'Электромонтаж',
-    text: 'Электромонтажные работы для дома и коммерческих объектов.',
+    text: 'Меняем проводку, собираем щиты, монтируем розетки и освещение.',
     icon: <IconBolt size={24} />,
   },
 ];
 
 const processSteps = [
-  { number: '01', title: 'Обсуждаем задачу', text: 'Уточняем объект и то, какой результат вы хотите получить.' },
-  { number: '02', title: 'Подбираем вариант', text: 'Согласуем состав работ и подходящее решение.' },
-  { number: '03', title: 'Монтируем и настраиваем', text: 'Выполняем согласованные монтажные и настройочные работы.' },
-  { number: '04', title: 'Остаёмся на связи', text: 'Можно обратиться по вопросам обслуживания и дальнейших работ.' },
+  {
+    number: '01',
+    title: 'Обсуждаем задачу',
+    text: 'Сообщите адрес и покажите объект на фото или плане. Уточним, что уже установлено.',
+  },
+  {
+    number: '02',
+    title: 'Согласуем смету',
+    text: 'Уточним стоимость работ, оборудования и материалов.',
+  },
+  { number: '03', title: 'Выполняем монтаж', text: 'Установим оборудование и проверим его работу.' },
+  {
+    number: '04',
+    title: 'Остаёмся на связи',
+    text: 'Если возникнет вопрос после монтажа, сообщите адрес и дату работ.',
+  },
 ];
 
 const advantages = [
   {
-    title: 'Решение под объект',
-    text: 'Учитываем планировку, задачи и оборудование: вы получаете решение для своего объекта.',
+    title: 'Смета под ваш объект',
+    text: 'Учитываем планировку, готовые коммуникации и технику, которая у вас уже есть.',
     icon: <IconShieldCheck size={22} />,
   },
   {
@@ -73,35 +84,14 @@ const advantages = [
     icon: <IconSettings size={22} />,
   },
   {
-    title: 'Несколько направлений',
-    text: 'Видеонаблюдение, кондиционеры и электромонтажные работы.',
+    title: 'Условия работы',
+    text: '',
     icon: <IconBolt size={22} />,
   },
   {
     title: 'Общение напрямую',
     text: 'Обсудите задачу напрямую с компанией и получите ответы перед началом работ.',
     icon: <IconPhone size={22} />,
-  },
-];
-
-const questions = [
-  {
-    question: 'От чего зависит стоимость работ?',
-    answer:
-      'Стоимость зависит от состава работ, объекта и выбранного оборудования. Цены на отдельные работы есть в каталоге. Расскажите об объекте — уточним состав работ и стоимость вашего решения.',
-  },
-  {
-    question: 'С какими задачами можно обратиться?',
-    answer: 'Компания оказывает услуги по монтажу видеонаблюдения, кондиционированию и электромонтажным работам.',
-  },
-  {
-    question: 'Где вы работаете?',
-    answer:
-      'Компания работает в Кемерово и Кемеровской области. Возможность работ по конкретному адресу можно обсудить при обращении.',
-  },
-  {
-    question: 'Как обсудить задачу?',
-    answer: 'Позвоните по номеру ' + contactData.phoneLabel + ' или напишите на ' + companyData.email + '.',
   },
 ];
 
@@ -124,6 +114,7 @@ function SectionHeading({ eyebrow, title, description }: { eyebrow: string; titl
 }
 
 function Hero() {
+  const { settings } = useContactData();
   return (
     <section className={intro.hero} id="home" aria-labelledby="hero-title">
       <div className={`${intro.heroPhoto} ${intro.heroLight}`} aria-hidden="true" />
@@ -131,13 +122,17 @@ function Hero() {
       <div className={intro.heroInner}>
         <div className={intro.heroContent}>
           <h1 id="hero-title">
-            Надёжное <br />
-            видеонаблюдение <br />
-            <em>для дома и бизнеса</em>
+            Видеонаблюдение, <br />
+            кондиционеры <br />
+            <em>и электромонтаж</em>
           </h1>
           <p className={intro.heroDescription}>
-            Продажа оборудования, профессиональный монтаж
-            <br className={intro.desktopBreak} /> и обслуживание систем безопасности в Кемерово и области.
+            Монтаж для дома и бизнеса в Кемерове и по Кузбассу.
+            {settings.workWarranty && (
+              <>
+                <br className={intro.desktopBreak} /> {settings.workWarranty}
+              </>
+            )}
           </p>
           <div className={intro.heroActions}>
             <Button component={Link} href="#request" rightSection={<IconArrowRight size={20} aria-hidden="true" />}>
@@ -384,14 +379,11 @@ function PopularServices({ services }: { services: CatalogService[] }) {
 }
 
 function WorkProcess() {
+  const { settings } = useContactData();
   return (
     <ManagedSection title="Как мы работаем" className={`${styles.section} ${styles.process}`} id="process">
       <div className={styles.container}>
-        <SectionHeading
-          eyebrow="Этапы работы"
-          title="Как мы работаем"
-          description="Последовательность зависит от задачи и согласованного состава работ."
-        />
+        <SectionHeading eyebrow="Этапы работы" title="Как мы работаем" description={settings.workVisit} />
         <div className={styles.processLayout}>
           <RobotProcess />
           <ol className={styles.processGrid}>
@@ -417,6 +409,7 @@ function WorkProcess() {
 }
 
 function Advantages() {
+  const { settings } = useContactData();
   return (
     <ManagedSection
       title="Безопасность начинается с подходящего решения"
@@ -451,17 +444,20 @@ function Advantages() {
             </Link>
           </div>
           <div className={styles.advantageGrid}>
-            {advantages.map((item) => (
-              <article className={styles.advantageCard} key={item.title}>
-                <span className={styles.advantageIcon}>{item.icon}</span>
-                <h3>
-                  <PageText value={item.title} />
-                </h3>
-                <p>
-                  <PageText value={item.text} />
-                </p>
-              </article>
-            ))}
+            {advantages
+              .map((item) => (item.text ? item : { ...item, text: settings.workContract || '' }))
+              .filter((item) => item.text)
+              .map((item) => (
+                <article className={styles.advantageCard} key={item.title}>
+                  <span className={styles.advantageIcon}>{item.icon}</span>
+                  <h3>
+                    <PageText value={item.title} />
+                  </h3>
+                  <p>
+                    <PageText value={item.text} />
+                  </p>
+                </article>
+              ))}
           </div>
         </div>
       </div>
@@ -525,15 +521,21 @@ function Geography() {
 }
 
 function Questions() {
-  const { companyData, contactData } = useContactData();
-  const faq = questions.map((item) =>
-    item.question === 'Как обсудить задачу?'
-      ? {
-          ...item,
-          answer: 'Позвоните по номеру ' + contactData.phoneLabel + ' или напишите на ' + companyData.email + '.',
-        }
-      : item,
-  );
+  const { companyData, contactData, settings } = useContactData();
+  const faq = [
+    {
+      question: 'От чего зависит стоимость работ?',
+      answer:
+        'В каталоге указаны цены на отдельные работы. Итог зависит от объёма монтажа и условий на объекте. Для расчёта сообщите адрес. План или фото можно отправить по почте.',
+    },
+    { question: 'Какая гарантия на монтаж?', answer: settings.workWarranty || '' },
+    { question: 'Как оформить и оплатить работы?', answer: settings.workContract || '' },
+    { question: 'Сколько стоит выезд и замер?', answer: settings.workVisit || '' },
+    {
+      question: 'Как обсудить задачу?',
+      answer: 'Позвоните по номеру ' + contactData.phoneLabel + ' или напишите на ' + companyData.email + '.',
+    },
+  ].filter((item) => item.answer);
   return (
     <ManagedSection title="Что важно знать перед обращением" className={`${styles.section} ${styles.faq}`} id="faq">
       <div className={styles.container}>

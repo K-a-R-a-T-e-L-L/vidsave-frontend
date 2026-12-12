@@ -17,7 +17,13 @@ const factors = [
     text: 'Новая система или доработка существующей, локальный и удалённый просмотр.',
   },
 ];
-export default function PricingSection({ services }: { services: CatalogService[] }) {
+export default function PricingSection({
+  services,
+  children,
+}: {
+  services: CatalogService[];
+  children: React.ReactNode;
+}) {
   return (
     <section id="pricing" className={styles.section} aria-labelledby="price-title">
       <div className={styles.splitHeading}>
@@ -64,6 +70,7 @@ export default function PricingSection({ services }: { services: CatalogService[
           <small>Работы, оборудование и материалы согласуем до монтажа.</small>
         </aside>
       </PricingColumns>
+      {children}
       {services.length > 0 && (
         <div className={styles.servicePrices}>
           <h3>Отдельные монтажные работы</h3>

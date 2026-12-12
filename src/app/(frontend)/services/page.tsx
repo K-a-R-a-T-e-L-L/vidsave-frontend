@@ -1,9 +1,15 @@
 import Link from 'next/link';
 import { getPublishedCategories, getPublishedServices } from '@/app/lib/catalog';
-import { cmsPageMetadata } from '@/app/lib/cms';
+import { cmsPageMetadata, getCmsBootstrap } from '@/app/lib/cms';
 import { createPageMetadata } from '@/app/lib/site';
-import { PageSection, PublicPage, ServicePreview } from '@/app/components/PublicPage';
-import styles from '@/app/components/PublicPage/styles.module.scss';
+import { PublicPage } from '@/app/components/PublicPage';
+import { Actions, Terms, WorkSteps } from './service-blocks';
+import Image from '@/app/components/MediaImage';
+import { catalogServicePrice } from '@/app/lib/catalog-format';
+import JsonLd from '@/app/components/JsonLd';
+import { absoluteUrl } from '@/app/lib/site';
+import { IconArrowUpRight } from '@tabler/icons-react';
+import styles from './services.module.scss';
 const pageMetadata = createPageMetadata(
   'Услуги и цены в Кемерово',
   'Каталог услуг «ВИДЕОХРАНИТЕЛЬ»: установка видеонаблюдения, кондиционеры, электромонтаж и настройка оборудования в Кемерово. Цены и состав работ.',
@@ -11,60 +17,106 @@ const pageMetadata = createPageMetadata(
 );
 type Props = { searchParams: Promise<{ category?: string | string[] }> };
 export async function generateMetadata({ searchParams }: Props) {
-  const query = await searchParams;
+  const [query, { settings }] = await Promise.all([searchParams, getCmsBootstrap()]);
   const metadata = await cmsPageMetadata(
     'services',
-    'Услуги и цены в Кемерово',
-    String(pageMetadata.description),
+    settings.catalogSeoTitle || 'Услуги и цены в Кемерове',
+    settings.catalogSeoDescription || String(pageMetadata.description),
     '/services',
   );
   return { ...metadata, robots: { ...metadata.robots, index: metadata.robots.index && !query.category } };
 }
 export const dynamic = 'force-dynamic';
 export default async function Page({ searchParams }: Props) {
-  const [categories, services, query] = await Promise.all([
+  const [categories, services, query, { settings }] = await Promise.all([
     getPublishedCategories(),
     getPublishedServices(),
     searchParams,
+    getCmsBootstrap(),
   ]);
   const category = categories.find((item) => item.slug === query.category);
   const selected = category ? services.filter((service) => service.category.id === category.id) : services;
+  const groups = categories
+    .map((item) => ({ ...item, rows: selected.filter((s) => s.category.id === item.id) }))
+    .filter((g) => g.rows.length);
+  const filters = (
+    <nav aria-label="Категории услуг" className={styles.nav}>
+      <h2>Категории</h2>
+      <Link href="/services#catalog" aria-current={!category ? 'page' : undefined}>
+        Все услуги <span>{services.length}</span>
+      </Link>
+      {categories.map((c) => (
+        <Link
+          key={c.id}
+          href={'/services?category=' + encodeURIComponent(c.slug) + '#catalog'}
+          aria-current={category?.id === c.id ? 'page' : undefined}
+        >
+          {c.name}
+          <span>{services.filter((s) => s.category.id === c.id).length}</span>
+        </Link>
+      ))}
+      <Actions phone={settings.phone} label={settings.catalogCta} />
+    </nav>
+  );
   return (
-    <PublicPage
-      title="Услуги и цены"
-      description="Монтаж видеонаблюдения, установка и обслуживание кондиционеров, электромонтажные работы в Кемерово и Кемеровской области. Выберите направление и ознакомьтесь с составом работ."
-      path="/services"
-    >
-      <PageSection title="Выберите нужные работы">
-        <nav aria-label="Категории услуг">
-          <ul className={styles.filters}>
-            <li>
-              <Link href="/services" aria-current={!category ? 'true' : undefined}>
-                Все услуги
-              </Link>
-            </li>
-            {categories.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={'/services?category=' + encodeURIComponent(item.slug)}
-                  aria-current={category?.id === item.id ? 'true' : undefined}
-                >
-                  {item.name}
+    <PublicPage title="Услуги и цены" description={settings.catalogIntro || settings.geography} path="/services">
+      <div className={styles.catalog} id="catalog">
+        {filters}
+        <details className={styles.mobileFilters} key={category?.id ?? 'all'}>
+          <summary>
+            {category?.name || 'Все категории'} · {selected.length}
+          </summary>
+          {filters}
+        </details>
+        <div className={styles.groupList}>
+          {query.category && !category && <p>Категория не найдена. Выберите направление из списка ниже.</p>}
+          {!selected.length && <p>В этом разделе пока нет услуг.</p>}
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'ItemList',
+              itemListElement: groups
+                .flatMap((g) => g.rows)
+                .map((s, i) => ({
+                  '@type': 'ListItem',
+                  position: i + 1,
+                  name: s.name,
+                  url: absoluteUrl('/services/' + s.slug),
+                })),
+            }}
+          />
+          {groups.map((g) => (
+            <section key={g.id} className={styles.group}>
+              <h2>{g.name}</h2>
+              {g.description && <p>{g.description}</p>}
+              {g.rows.map((s) => (
+                <Link key={s.id} className={styles.row} href={'/services/' + s.slug}>
+                  {s.imagePath && <Image src={s.imagePath} alt="" width={110} height={88} sizes="110px" />}
+                  <div>
+                    <h3>{s.name}</h3>
+                    <p>{s.description}</p>
+                  </div>
+                  <strong>
+                    {catalogServicePrice(s)} <IconArrowUpRight size={20} aria-hidden />
+                  </strong>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {query.category && !category && <p>Категория не найдена. Выберите направление из списка ниже.</p>}
-        <p>
-          {category ? category.name : 'Все направления'} · Услуг: {selected.length}
-        </p>
-        <ServicePreview services={selected} />
-      </PageSection>
-      <PageSection
-        title="Как выбрать услугу"
-        description="Начните с задачи и оборудования на объекте. Цены указаны для отдельных работ с соответствующими единицами; услуги с ценой «от» требуют уточнения состава. Если нужны несколько работ, обсудите их вместе с компанией."
-      />
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+      <aside className={styles.band}>
+        <h2>Нужна помощь с выбором работ?</h2>
+        <Actions phone={settings.phone} label={settings.catalogCta} />
+      </aside>
+      <Terms settings={settings} />
+      {settings.catalogText && (
+        <section className={styles.story}>
+          <h2>{settings.catalogHeading || 'Как выбрать услугу'}</h2>
+          <p>{settings.catalogText}</p>
+        </section>
+      )}
+      <WorkSteps steps={settings.catalogSteps} />
     </PublicPage>
   );
 }
