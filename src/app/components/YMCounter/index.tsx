@@ -4,6 +4,8 @@ import Script from 'next/script';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef } from 'react';
 import { useCms } from '../CmsContent';
+import { GoogleAnalytics } from './GoogleAnalytics';
+import { googleGoal } from './google';
 
 type Metrika = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
 declare global {
@@ -78,6 +80,7 @@ function linkGoal(link: HTMLAnchorElement): Goal | undefined {
 }
 
 export function reachGoal(id: string, goal: Goal) {
+  googleGoal(goal);
   if (!validCounter(id)) return;
   try {
     window.ym?.(Number(id), 'reachGoal', goal);
@@ -96,6 +99,7 @@ function Navigation({ id }: { id: string }) {
   const previous = useRef('');
 
   useEffect(() => {
+    if (!validCounter(id)) return;
     const url = pageUrl(window.location.href);
     if (previous.current === url) return;
     const referer = previous.current || pageUrl(document.referrer);
@@ -121,19 +125,24 @@ function Navigation({ id }: { id: string }) {
 export function YMCounter() {
   const { settings } = useCms();
   const id = settings.analyticsId;
-  if (!validCounter(id)) return null;
+  if (process.env.NODE_ENV !== 'production') return null;
   return (
     <>
       <Suspense fallback={null}>
         <Navigation key={id} id={id} />
+        <GoogleAnalytics />
       </Suspense>
-      <Script src={`https://mc.yandex.ru/metrika/tag.js?id=${id}`} strategy="lazyOnload" />
-      <noscript>
-        <div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://mc.yandex.ru/watch/${id}`} style={{ position: 'absolute', left: '-9999px' }} alt="" />
-        </div>
-      </noscript>
+      {validCounter(id) && (
+        <>
+          <Script src={`https://mc.yandex.ru/metrika/tag.js?id=${id}`} strategy="lazyOnload" />
+          <noscript>
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`https://mc.yandex.ru/watch/${id}`} style={{ position: 'absolute', left: '-9999px' }} alt="" />
+            </div>
+          </noscript>
+        </>
+      )}
     </>
   );
 }

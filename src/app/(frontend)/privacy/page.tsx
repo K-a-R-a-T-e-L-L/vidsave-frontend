@@ -1,5 +1,6 @@
 import { getCmsBootstrap } from '@/app/lib/cms';
 import { RichContent } from '@/app/components/RichContent';
+import { GoogleSettings } from '@/app/components/YMCounter/GoogleAnalytics';
 import { PublicPage } from '@/app/components/PublicPage';
 import { createPageMetadata } from '@/app/lib/site';
 export const metadata = {
@@ -23,6 +24,7 @@ export default async function Page() {
       ) : (
         <p>Документ пока не опубликован. Для связи используйте телефон и электронную почту компании.</p>
       )}
+      <GoogleSettings />
     </PublicPage>
   );
 }

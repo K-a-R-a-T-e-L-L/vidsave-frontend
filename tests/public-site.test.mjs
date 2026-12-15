@@ -1377,18 +1377,28 @@ test('static preview optimization reduces transferred bytes without changing dim
 });
 
 test(
-  'Metrica queues one hit per navigation and counts confirmed leads only',
+  'Metrica and optional GA4 queue one view per navigation and count confirmed leads only',
   { skip: process.env.VIDSAVE_HOME_BROWSER_TESTS !== '1', timeout: 100000 },
   async () => {
     const { chromium } = await import('@playwright/test');
     const browser = await chromium.launch({ headless: false });
+    const fixtureOrigin = origin;
     try {
-      const tab = await browser.newPage();
+      // Exercise the production host guard, routing every site request to the isolated fixture.
+      const origin = 'https://recsave.ru';
+      const tab = await browser.newPage({ serviceWorkers: 'block' });
       const id = Number(content.settings.analyticsId);
+      const gaId = 'G-G5YXEJ834X';
+      let googleLoads = 0;
+      const google = () => tab.evaluate(() => (window.dataLayer || []).map((args) => Array.from(args)));
       let loads = 0,
         submitted = 0;
-      await tab.route('**/*', (route) => {
+      await tab.route('**/*', async (route) => {
         const url = new URL(route.request().url());
+        if (url.href === 'https://www.googletagmanager.com/gtag/js?id=' + gaId) {
+          googleLoads++;
+          return route.fulfill({ contentType: 'application/javascript', body: '/* test */' });
+        }
         if (url.href === 'https://mc.yandex.ru/metrika/tag.js?id=' + id) {
           loads++;
           // Keep the loader stub in place to observe the queue. No traffic goes to Yandex.
@@ -1401,9 +1411,24 @@ test(
           submitted++;
           return route.fulfill({ status: submitted === 1 ? 500 : 201, json: { accepted: submitted > 1 } });
         }
-        return route.continue();
+        const response = await route.fetch({ url: fixtureOrigin + url.pathname + url.search, maxRedirects: 0 });
+        return route.fulfill({ response });
       });
       await tab.goto(origin + '/sitemap');
+      const banner = tab.getByRole('complementary', { name: 'Разрешение на Google Analytics' });
+      await banner.waitFor();
+      assert.equal(googleLoads, 0);
+      await banner.getByText('Отказаться').click();
+      await tab.reload();
+      await tab.waitForFunction(() => window.ym?.a?.length >= 2);
+      assert.equal(await banner.count(), 0);
+      assert.equal(googleLoads, 0);
+      assert.deepEqual(await google(), []);
+      await tab.evaluate(() => localStorage.removeItem('vidsave_ga4_v1'));
+      loads = 0;
+      await tab.reload();
+      await banner.getByRole('button', { name: 'Разрешить', exact: true }).click();
+      await tab.waitForFunction(() => window.dataLayer?.length >= 4);
       assert.equal(await tab.locator('#request a[href^="https://max.ru/"]').count(), 0);
       assert.match(await tab.locator('#request').innerText(), /MAX · \+7 /);
       for (const theme of ['light', 'dark']) {
@@ -1515,9 +1540,53 @@ test(
       );
       assert.equal(events[2][3].referer, origin + '/sitemap');
       assert.doesNotMatch(JSON.stringify(events), /Test Person|79001234567|private-message|private-search/);
+      await tab.evaluate(() => {
+        history.pushState(null, '', '/blog/test?email=private-mail&search=private-search');
+      });
+      await tab.waitForFunction(() => window.ym.a.at(-1)[1] === 'hit');
+      await tab.evaluate(() => {
+        const a = document.createElement('a');
+        a.href = '/services/test';
+        a.onclick = (event) => event.preventDefault();
+        document.body.append(a);
+        a.click();
+        a.remove();
+      });
+      const ga = await google();
+      assert.equal(googleLoads, 1);
+      assert.deepEqual(
+        ga.filter(([cmd]) => cmd === 'config').map(([, stream, opts]) => [stream, opts.send_page_view]),
+        [[gaId, false]],
+      );
+      const sent = ga.filter(([cmd]) => cmd === 'event');
+      assert.deepEqual(
+        sent.filter(([, name]) => name === 'page_view').map(([, , params]) => params.page_location),
+        ['/sitemap', '/services', '/services?page=2', '/blog/test'].map((path) => origin + path),
+      );
+      assert.deepEqual(
+        sent.filter(([, name]) => name !== 'page_view').map(([, name]) => name),
+        (await queue())
+          .filter(([, cmd]) => cmd === 'reachGoal')
+          .map(([, , name]) => (name === 'lead_success' ? 'generate_lead' : name)),
+      );
+      assert.equal(sent.at(-1)[1], 'article_to_service');
+      assert.ok(sent.every(([, , params]) => params.send_to === gaId));
+      assert.doesNotMatch(
+        JSON.stringify(ga),
+        /Test Person|79001234567|private-message|private-search|private-mail|mailto:|tel:/,
+      );
+      await tab.goto(origin + '/privacy');
+      await tab.getByText('Отозвать согласие').click();
+      const before = await google();
+      await tab.evaluate(() => history.pushState(null, '', '/contacts'));
+      await tab.waitForFunction(() => window.ym.a.at(-1)[2] === location.href);
+      assert.deepEqual(await google(), before);
+      assert.equal(await tab.evaluate((id) => window['ga-disable-' + id], gaId), true);
+      const count = loads;
       await tab.goto(origin + '/admin/login');
       assert.equal(await tab.evaluate(() => typeof window.ym), 'undefined');
-      assert.equal(loads, 1);
+      assert.equal(await tab.evaluate(() => typeof window.gtag), 'undefined');
+      assert.equal(loads, count);
     } finally {
       await browser.close();
     }
