@@ -1,25 +1,43 @@
+import CompanyContacts from '@/app/components/CompanyContacts';
+import JsonLd from '@/app/components/JsonLd';
+import { siteConfig, absoluteUrl } from '@/app/lib/site';
 import { cmsPageMetadata } from '@/app/lib/cms';
 import { PageSection, PublicPage } from '@/app/components/PublicPage';
 import { DirectionLinks, WorkJourney, ServiceArea } from '@/app/components/Editorial';
 import { EditorialArt } from '@/app/components/EditorialMedia';
 
+const description =
+  'Официальный сайт «ВИДЕОХРАНИТЕЛЬ» — recsave.ru. Установка камер, кондиционеров и электромонтаж в Кемерове и Кузбассе. Адрес, телефоны и расчёт работ.';
 export async function generateMetadata() {
-  return cmsPageMetadata(
-    'about',
-    'О компании «ВИДЕОХРАНИТЕЛЬ» в Кемерово',
-    'Направления и подход компании «ВИДЕОХРАНИТЕЛЬ»: видеонаблюдение, кондиционеры и электромонтаж. Этапы взаимодействия в Кемерово и области.',
-    '/about',
-  );
+  return cmsPageMetadata('about', 'О компании «ВИДЕОХРАНИТЕЛЬ» в Кемерове', description, '/about');
 }
 export default function Page() {
   return (
     <PublicPage
       title="О компании «ВИДЕОХРАНИТЕЛЬ»"
-      description="Торгово-монтажная компания в Кемерово. Занимаемся установкой и настройкой видеонаблюдения, монтажом и обслуживанием кондиционеров, электромонтажными работами."
+      description="recsave.ru — основной домен и официальный сайт компании «ВИДЕОХРАНИТЕЛЬ». Мы устанавливаем видеонаблюдение и кондиционеры, обслуживаем оборудование и выполняем электромонтаж в домах, квартирах и коммерческих помещениях."
       path="/about"
     >
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          url: absoluteUrl('/about'),
+          name: 'О компании «ВИДЕОХРАНИТЕЛЬ»',
+          description,
+          inLanguage: 'ru-RU',
+          mainEntity: { '@id': absoluteUrl('/#business') },
+          isPartOf: { '@id': absoluteUrl('/#website'), '@type': 'WebSite', url: siteConfig.url, name: siteConfig.name },
+        }}
+      />
       <PageSection
-        title="Три направления. Задачи вашего объекта."
+        title="Где мы работаем и как с нами связаться"
+        description="Работаем в Кемерове, выезжаем по Кемеровской области — Кузбассу. Назовите город или посёлок, чтобы согласовать срок и стоимость выезда. Для предварительного расчёта отправьте на почту или в мессенджер план помещения и фотографии объекта."
+      >
+        <CompanyContacts />
+      </PageSection>
+      <PageSection
+        title="Что можно заказать"
         description="Камеры, климат и электрика требуют внимания к планировке, коммуникациям и условиям монтажа. Выберите направление — на его странице подробно разобраны состав работ и подготовка к обращению."
       >
         <DirectionLinks />

@@ -1,4 +1,5 @@
 import { siteConfig } from '@/app/lib/site';
+import { kitAt, type Kit } from '@/app/lib/kits';
 
 export const measurementId = 'G-G5YXEJ834X';
 const preferenceKey = 'vidsave_ga4_v1';
@@ -120,17 +121,20 @@ export function googleView(url: string, previous: string) {
       configured = true;
     } else window.gtag?.('set', page);
     window.gtag?.('event', 'page_view', { ...page, send_to: measurementId });
+    const kit = kitAt(new URL(url).pathname);
+    if (kit) googleGoal('kit_view', kit.slug);
   } catch {
     // A blocked tag must not break navigation.
   }
 }
 
-export function googleGoal(goal: string) {
+export function googleGoal(goal: string, kit?: Kit['slug']) {
   if (!configured || preference() !== 'granted') return;
   try {
     window.gtag?.('event', goal === 'lead_success' ? 'generate_lead' : goal, {
       send_to: measurementId,
       page_location: googleUrl(location.href),
+      ...(kit && { kit_slug: kit }),
     });
   } catch {
     // Keep form handling and Metrica independent of the Google tag.

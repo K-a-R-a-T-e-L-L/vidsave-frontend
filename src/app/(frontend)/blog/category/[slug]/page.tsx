@@ -1,3 +1,4 @@
+import { editorialDescription } from '@/app/lib/search-descriptions';
 import { siteMetadata } from '@/app/lib/cms';
 import { contentPage } from '@/app/lib/content-pagination';
 import { getContentDetail, getContentList } from '@/app/lib/cms';
@@ -13,7 +14,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   return {
     ...(await siteMetadata(
       category.seoTitle || category.title,
-      category.seoDescription || category.excerpt || `Материалы раздела «${category.title}».`,
+      editorialDescription(category, 'blog-categories') + (page > 1 ? ' Страница ' + page + '.' : ''),
       `/blog/category/${slug}${page > 1 ? '?page=' + page : ''}`,
     )),
     robots: { index: list.total > 0 && !query.search, follow: true, 'max-image-preview': 'large' as const },

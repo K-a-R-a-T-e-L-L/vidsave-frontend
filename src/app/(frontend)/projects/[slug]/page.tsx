@@ -1,11 +1,13 @@
+import { editorialDescription } from '@/app/lib/search-descriptions';
 import JsonLd from '@/app/components/JsonLd';
 import { ProjectStory } from '@/app/components/ProjectStory';
 import styles from '@/app/components/editorial-detail.module.scss';
 import { siteConfig } from '@/app/lib/site';
 import { siteMetadata } from '@/app/lib/cms';
 import Image from '@/app/components/MediaImage';
+import RelatedKits from '@/app/components/Kits/RelatedKits';
 import { getContentDetail } from '@/app/lib/cms';
-import { toMetaDescription, absoluteUrl } from '@/app/lib/site';
+import { absoluteUrl } from '@/app/lib/site';
 import { PublicPage, PageSection, ServicePreview } from '@/app/components/PublicPage';
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   const image = item.ogImageUrl || item.coverUrl;
   return siteMetadata(
     item.seoTitle || item.title,
-    item.seoDescription || toMetaDescription(item.excerpt),
+    editorialDescription(item, 'projects'),
     `/projects/${item.slug}`,
     image ? { url: image, alt: item.coverAlt || item.title } : undefined,
   );
@@ -94,6 +96,7 @@ export default async function Page({ params }: Props) {
           </div>
         </PageSection>
       )}
+      <RelatedKits kind="projects" slug={item.slug} />
       {!!item.services?.length && (
         <PageSection id="project-services" title="Услуги проекта">
           <ServicePreview services={item.services} compact />

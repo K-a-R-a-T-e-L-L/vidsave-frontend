@@ -40,10 +40,13 @@
 .hero:has(.heroArt) {
   grid-template-columns: 1.2fr 1fr;
 }
+.hero:has(.heroArt) {
+  align-items: start;
+}
 .heroArt {
   min-width: 0;
   width: 100%;
-  max-width: 580px;
+  max-width: 360px;
   justify-self: center;
 }
 .heroDirections {
@@ -107,7 +110,7 @@
     grid-template-columns: 1fr;
   }
   .heroArt {
-    max-width: 420px;
+    max-width: 300px;
   }
 }
 .hero h1 {

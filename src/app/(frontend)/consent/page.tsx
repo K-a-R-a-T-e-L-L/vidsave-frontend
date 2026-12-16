@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/app/lib/site';
 export const metadata = {
   ...createPageMetadata(
     'Согласие на обработку персональных данных',
-    'Согласие на обработку данных заявки в «ВИДЕОХРАНИТЕЛЬ».',
+    'Условия согласия на обработку данных при отправке заявки на recsave.ru. Какие сведения получит «ВИДЕОХРАНИТЕЛЬ», зачем они нужны и как отозвать согласие.',
     '/consent',
   ),
   robots: { index: false, follow: true },

@@ -1,0 +1,61 @@
+.contacts {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 16px;
+}
+.contacts > div {
+  padding: clamp(18px, 2vw, 28px);
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+  background: var(--site-surface);
+  min-width: 0;
+}
+.contacts h3 {
+  font-size: 19px;
+  margin: 0 0 12px;
+  color: var(--site-text);
+}
+.contacts a,
+.compact a,
+.channels span {
+  display: flex;
+  gap: 9px;
+  min-height: 44px;
+  align-items: center;
+  color: var(--site-accent);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.contacts svg,
+.compact svg,
+.channels img {
+  flex: none;
+}
+.channels span {
+  color: var(--site-muted);
+  font-size: 14px;
+}
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.compact a:is(:hover, :focus-visible),
+.contacts a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .contacts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .contacts > div:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 660px) {
+  .contacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

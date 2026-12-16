@@ -15,6 +15,7 @@ import { HeroControls, PageIntro } from '@/app/components/LandingPrimitives';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import FeedbackSection from '@/app/components/FeedbackSection';
+import { KitPreview } from '@/app/components/Kits';
 import JsonLd from '@/app/components/JsonLd';
 import MediaImage from '@/app/components/MediaImage';
 import { CityEnquiryLink, CityEnquiryProvider } from '@/app/components/CityEnquiry';
@@ -38,6 +39,28 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return serviceCities.map(({ slug }) => ({ city: slug }));
 }
+const cityDescriptions: Record<string, string> = {
+  topki:
+    'Сколько стоит монтаж видеонаблюдения, кондиционера или проводки в Топках? Сравните расценки, выберите комплект камер и согласуйте выезд по адресу.',
+  kemerovo:
+    'Цены на установку камер и сплит-систем, электромонтаж в Кемерове. Посмотрите примеры комплектации, выберите услугу и свяжитесь с офисом в городе.',
+  'leninsk-kuznetskiy':
+    'Видеонаблюдение для дома и бизнеса в Ленинске-Кузнецком, монтаж кондиционеров и электрики. Изучите цены и узнайте, что подготовить для расчёта выезда.',
+  belovo:
+    'Установка камер и кондиционеров, замена проводки в Белове. Сравните цены на отдельные работы и готовые комплекты для дома с монтажом и настройкой.',
+  novokuznetsk:
+    'Монтаж видеонаблюдения и сплит-систем в Новокузнецке, электрика для квартир и коммерческих помещений. Расценки на работы и заявка на выезд по адресу.',
+  yurga:
+    'Выберите комплект видеонаблюдения для дома в Юрге. На странице также есть цены на монтаж кондиционеров и электромонтаж, контакты для расчёта выезда.',
+  'anzhero-sudzhensk':
+    'Цены на электромонтаж, установку кондиционеров и камер в Анжеро-Судженске. Выберите работы для дома или магазина и уточните условия выезда в ваш район.',
+  gurevsk:
+    'Установка видеонаблюдения в Гурьевске с записью на карту или диск. Посмотрите комплекты, цены на монтаж кондиционеров и электрику, согласуйте дату выезда.',
+  prokopyevsk:
+    'Камеры с просмотром с телефона, сплит-системы и электромонтаж в Прокопьевске. Сравните цены на оборудование с установкой и отдельные монтажные работы.',
+  kiselevsk:
+    'Видеонаблюдение, монтаж кондиционеров и электропроводки в Киселёвске. Изучите цены для дома и бизнеса и отправьте данные объекта для расчёта выезда.',
+};
 function cityContent(slug: string) {
   const city = serviceCities.find((item) => item.slug === slug);
   if (!city) notFound();
@@ -45,12 +68,18 @@ function cityContent(slug: string) {
     ...city,
     path: cityPath(slug),
     title: `Видеонаблюдение, кондиционеры и электромонтаж ${city.location}`,
-    description: `Установка камер, продажа и монтаж кондиционеров, электромонтаж ${city.location}. Цены на работы и расчёт выезда по адресу объекта.`,
+    description:
+      cityDescriptions[slug] ??
+      `Установка камер, продажа и монтаж кондиционеров, электромонтаж ${city.location}. Цены на работы и расчёт выезда по адресу объекта.`,
   };
 }
 export async function generateMetadata({ params }: Props) {
   const city = cityContent((await params).city);
-  return siteMetadata(city.title, city.description, city.path);
+  return siteMetadata(
+    city.slug === 'kemerovo' ? 'Цены на установку камер, кондиционеров и электромонтаж в Кемерове' : city.title,
+    city.description,
+    city.path,
+  );
 }
 
 export default async function CityPage({ params }: Props) {
@@ -219,6 +248,7 @@ export default async function CityPage({ params }: Props) {
               </div>
             </div>
           </section>
+          <KitPreview city={city.location} />
           <section className={styles.visit}>
             <Artwork src="/images/surveillance/region" width={1200} height={800} />
             <div>

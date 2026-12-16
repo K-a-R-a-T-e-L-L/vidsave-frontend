@@ -32,9 +32,9 @@ function paragraphs(text: string) {
 
 export function ProjectStory({ item }: { item: ContentItem }) {
   const sections = [
-    { title: 'Задача', text: item.task },
-    { title: 'Решение', text: item.solution },
-    { title: 'Результат', text: item.result },
+    { title: 'Задача заказчика', text: item.task },
+    { title: 'Как мы выполнили работу', text: item.solution },
+    { title: 'Что получилось', text: item.result },
   ].filter((section) => section.text?.trim());
   return (
     <div className={styles.story}>

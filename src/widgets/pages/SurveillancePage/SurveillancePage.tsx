@@ -1,3 +1,4 @@
+import { KitPreview } from '@/app/components/Kits';
 import refresh from './Refresh.module.scss';
 import { Container } from '@mantine/core';
 import '@mantine/core/styles/Container.css';
@@ -41,6 +42,7 @@ export default async function SurveillancePage() {
             <PricingSection services={services}>
               <WorkGuide kind="surveillance" services={services} reading={reading(services, 4)} />
             </PricingSection>
+            <KitPreview />
             <DeliverySection />
             <section className={styles.faq} aria-labelledby="faq-title">
               <div>

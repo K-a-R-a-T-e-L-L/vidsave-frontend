@@ -1,18 +1,20 @@
+import { editorialDescription } from '@/app/lib/search-descriptions';
 import { siteMetadata } from '@/app/lib/cms';
 import Image from '@/app/components/MediaImage';
 import Link from 'next/link';
 import styles from '@/app/components/editorial-detail.module.scss';
+import RelatedKits from '@/app/components/Kits/RelatedKits';
 import { getContentDetail, getContentList } from '@/app/lib/cms';
 import { PublicPage, PageSection } from '@/app/components/PublicPage';
 import { RichContent } from '@/app/components/RichContent';
-import { absoluteUrl, siteConfig, toMetaDescription } from '@/app/lib/site';
+import { absoluteUrl, siteConfig } from '@/app/lib/site';
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const item = await getContentDetail('posts', slug);
   const metadata = await siteMetadata(
     item.seoTitle?.trim() || item.title,
-    item.seoDescription?.trim() || toMetaDescription(item.excerpt),
+    editorialDescription(item, 'posts'),
     `/blog/${item.slug}`,
   );
   const image = item.ogImageUrl || item.coverUrl;
@@ -108,6 +110,7 @@ export default async function Page({ params }: Props) {
         </p>
       )}
       {item.body && <RichContent document={item.body} />}
+      <RelatedKits kind="blog" slug={item.slug} />
       <nav aria-label="Категории статьи" className={styles.categories}>
         {item.categories?.map((category) => (
           <Link key={category.id} href={`/blog/category/${category.slug}`}>

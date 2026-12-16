@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { useCms } from '../CmsContent';
 import { GoogleAnalytics } from './GoogleAnalytics';
 import { googleGoal } from './google';
+import { kitAt, kitBySlug, type Kit } from '@/app/lib/kits';
 
 type Metrika = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
 declare global {
@@ -45,6 +46,7 @@ function pageUrl(value: string) {
 }
 
 type Goal =
+  | 'kit_request'
   | 'lead_start'
   | 'lead_submit'
   | 'lead_success'
@@ -79,11 +81,12 @@ function linkGoal(link: HTMLAnchorElement): Goal | undefined {
     return 'article_to_service';
 }
 
-export function reachGoal(id: string, goal: Goal) {
-  googleGoal(goal);
+export function reachGoal(id: string, goal: Goal, kit?: Kit['slug']) {
+  googleGoal(goal, kit);
   if (!validCounter(id)) return;
   try {
-    window.ym?.(Number(id), 'reachGoal', goal);
+    if (kit) window.ym?.(Number(id), 'reachGoal', goal, { kit_slug: kit });
+    else window.ym?.(Number(id), 'reachGoal', goal);
   } catch {
     // Analytics must never change the outcome of a submitted lead.
   }
@@ -106,6 +109,8 @@ function Navigation({ id }: { id: string }) {
     if (!previous.current) initialize(Number(id), url, referer);
     previous.current = url;
     window.ym?.(Number(id), 'hit', url, { referer, title: document.title });
+    const kit = kitAt(pathname);
+    if (kit) window.ym?.(Number(id), 'reachGoal', 'kit_view', { kit_slug: kit.slug });
   }, [id, pathname, query]);
 
   useEffect(() => {
@@ -114,6 +119,8 @@ function Navigation({ id }: { id: string }) {
       if (!(link instanceof HTMLAnchorElement)) return;
       const goal = linkGoal(link);
       if (goal) reachGoal(id, goal);
+      const kit = kitBySlug(link.dataset.kit);
+      if (kit) reachGoal(id, 'kit_request', kit.slug);
     }
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);

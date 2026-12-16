@@ -10,6 +10,7 @@ import { serviceCities } from '@/app/lib/service-area';
 import styles from './styles.module.scss';
 import { cityServices, useCityEnquiry } from '../CityEnquiry';
 import { reachGoal } from '../YMCounter';
+import { kitAt, kitBySlug, kits, kitsPath } from '@/app/lib/kits';
 
 const contactMethods = [
   { value: 'phone', label: 'Звонок по телефону', placeholder: '' },
@@ -35,9 +36,12 @@ export default function LeadForm() {
   const pathname = usePathname();
   const enquiry = useCityEnquiry();
   const [city, setCity] = useState(enquiry?.city ?? '');
-  const [generalService, setGeneralService] = useState<keyof typeof cityServices | ''>('');
+  const defaultKit = kitAt(pathname);
+  const [selectedKit, setSelectedKit] = useState(defaultKit);
+  const [generalService, setGeneralService] = useState<keyof typeof cityServices | ''>(defaultKit ? 'cameras' : '');
   const service = enquiry?.service ?? generalService;
   const selectService = enquiry?.select ?? setGeneralService;
+  const kit = service === 'cameras' ? selectedKit : undefined;
   const [contactMethod, setContactMethod] = useState(contactMethods[0]);
   const [contacts, setContacts] = useState<Record<string, string>>({});
   const [otherService, setOtherService] = useState('');
@@ -60,6 +64,7 @@ export default function LeadForm() {
   const details = [
     city.trim() && 'Город: ' + city.trim(),
     service && 'Услуга: ' + cityServices[service],
+    kit && 'Комплект: ' + kit.name,
     service === 'other' && otherService.trim() && 'Какая услуга нужна: ' + otherService.trim(),
     service === 'purchase' && roomArea.trim() && 'Площадь помещения: ' + roomArea.trim() + ' м²',
     service === 'installation' && model.trim() && 'Модель кондиционера: ' + model.trim(),
@@ -75,8 +80,25 @@ export default function LeadForm() {
   function startLead() {
     if (started.current || website) return;
     started.current = true;
-    reachGoal(settings.analyticsId, 'lead_start');
+    reachGoal(settings.analyticsId, 'lead_start', kit?.slug);
   }
+  useEffect(() => {
+    function selectFromLink(event: MouseEvent) {
+      const link =
+        event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#request"]') : null;
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const chosen = kitBySlug(link.dataset.kit);
+      if (chosen || link.dataset.kit === 'custom') {
+        selectService('cameras');
+        setServiceError(false);
+        setSelectedKit(chosen);
+      } else if (link.hash.startsWith('#request-')) {
+        setSelectedKit(undefined);
+      }
+    }
+    document.addEventListener('click', selectFromLink, true);
+    return () => document.removeEventListener('click', selectFromLink, true);
+  }, [selectService]);
   useEffect(() => {
     let active = true;
     fetch('/api/leads', { cache: 'no-store' })
@@ -97,7 +119,7 @@ export default function LeadForm() {
       return;
     }
     startLead();
-    if (!website) reachGoal(settings.analyticsId, 'lead_submit');
+    if (!website) reachGoal(settings.analyticsId, 'lead_submit', kit?.slug);
     setSaving(true);
     setError('');
     key.current ??= crypto.randomUUID();
@@ -120,7 +142,7 @@ export default function LeadForm() {
       const data = await response.json();
       if (response.status === 201 && data.accepted === true) {
         setResult('Заявка сохранена. Свяжемся с вами выбранным способом.');
-        if (!website) reachGoal(settings.analyticsId, 'lead_success');
+        if (!website) reachGoal(settings.analyticsId, 'lead_success', kit?.slug);
       } else {
         if (!website) reachGoal(settings.analyticsId, 'lead_error');
         setError(
@@ -188,6 +210,7 @@ export default function LeadForm() {
             onChange={(value) => {
               startLead();
               selectService(value && Object.hasOwn(cityServices, value) ? (value as keyof typeof cityServices) : '');
+              if (value !== 'cameras') setSelectedKit(undefined);
               setServiceError(false);
             }}
             allowDeselect={!enquiry}
@@ -199,6 +222,23 @@ export default function LeadForm() {
             disabled={saving}
           />
         </div>
+        {service === 'cameras' && (kit || pathname.startsWith(kitsPath)) && (
+          <Select
+            label="Комплект видеонаблюдения"
+            placeholder="Подобрать индивидуально"
+            data={kits.map((k) => ({ value: k.slug, label: k.name }))}
+            value={kit?.slug ?? null}
+            clearable
+            clearButtonProps={{ 'aria-label': 'Снять выбор комплекта' }}
+            onChange={(value) => {
+              setSelectedKit(kitBySlug(value ?? undefined));
+              startLead();
+            }}
+            disabled={saving}
+            classNames={menuClasses}
+            comboboxProps={menuProps}
+          />
+        )}
         {service === 'other' && (
           <TextInput
             classNames={privateField}

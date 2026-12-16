@@ -1,8 +1,10 @@
+import { serviceDescription } from '@/app/lib/search-descriptions';
 import Link from 'next/link';
 import { siteMetadata, getCmsBootstrap } from '@/app/lib/cms';
 import { Actions, WorkSteps, Terms } from '../service-blocks';
 import FaqSchema from '@/app/components/FaqSchema';
 import { IconCheck } from '@tabler/icons-react';
+import RelatedKits from '@/app/components/Kits/RelatedKits';
 import { ReadingLinks } from '@/app/components/WorkGuide';
 import { getReading } from '@/app/components/WorkGuide/reading';
 import Image from '@/app/components/MediaImage';
@@ -10,7 +12,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPublishedServices } from '@/app/lib/catalog';
 import { catalogServicePrice } from '@/app/lib/catalog-format';
-import { absoluteUrl, siteConfig, toMetaDescription } from '@/app/lib/site';
+import { absoluteUrl, siteConfig } from '@/app/lib/site';
 import { PageSection, PublicPage, ServicePreview } from '@/app/components/PublicPage';
 import styles from '../services.module.scss';
 type Props = { params: Promise<{ serviceName: string }> };
@@ -19,11 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { serviceName } = await params;
   const service = (await getPublishedServices()).find((item) => item.slug === serviceName);
   if (!service) notFound();
-  const description = service.description.trim() || service.name;
-  const priced = catalogServicePrice(service) + '. ' + description;
   return await siteMetadata(
     service.seoTitle?.trim() || service.name + ' в Кемерове',
-    service.seoDescription?.trim() || toMetaDescription(priced.length <= 155 ? priced : description),
+    serviceDescription(service),
     '/services/' + service.slug,
     service.imagePath ? { url: service.imagePath, alt: service.imageAlt || service.name } : undefined,
   );
@@ -182,6 +182,7 @@ export default async function Page({ params }: Props) {
         </section>
       ))}
       <WorkSteps steps={steps} />
+      <RelatedKits kind="services" slug={service.slug} />
       {!!faq.length && (
         <section className={styles.questions}>
           <h2>Вопросы и ответы</h2>

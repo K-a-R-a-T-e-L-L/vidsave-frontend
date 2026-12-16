@@ -1,4 +1,5 @@
 import { getPublishedServices } from '@/app/lib/catalog';
+import { KitPreview } from '../Kits';
 import { audienceContent } from '@/app/lib/public-content';
 import { PageFAQ, PageSection, PublicPage, ServicePreview } from '.';
 import { WorkJourney, BriefPanel, DirectionLinks, ServiceArea } from '../Editorial';
@@ -25,26 +26,13 @@ export default async function AudiencePage({ audience }: { audience: keyof typeo
           <ServicePreview services={selected} compact />
         </PageSection>
       )}
+      {audience === 'home' && <KitPreview />}
       <PageSection title={content.approachTitle}>
         <WorkJourney items={content.approach} />
       </PageSection>
       <PageSection title={content.benefitTitle} description={content.benefit} />
       <BriefPanel business={audience === 'business'} />
-      <PageFAQ
-        items={[
-          ...content.faq,
-          {
-            question: 'Можно обратиться со своим кондиционером?',
-            answer:
-              'Да. Выполняем установку, чистку, заправку, диагностику и ремонт. Пришлите модель и опишите состояние оборудования — обсудим необходимые работы.',
-          },
-          {
-            question: 'Какие электромонтажные работы можно заказать?',
-            answer:
-              'Прокладку и замену кабелей, сборку и доработку щитов, подключение розеток, освещения и оборудования. Объём и условия работ согласуем по объекту; масштабные промышленные проекты не берём.',
-          },
-        ]}
-      />
+      <PageFAQ items={[...content.faq]} />
       <ServiceArea />
     </PublicPage>
   );

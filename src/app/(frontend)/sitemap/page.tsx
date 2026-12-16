@@ -2,10 +2,12 @@ import { PublicPage } from '@/app/components/PublicPage';
 import { siteMetadata } from '@/app/lib/cms';
 import { cityPath, serviceCities } from '@/app/lib/service-area';
 import { publicNavigation } from '@/app/lib/site';
+import { kits, kitsPath, kitPath } from '@/app/lib/kits';
 import { getSitemapContent } from '@/app/lib/sitemap-content';
 import Directory, { type Group, type Section } from './directory';
 
-const description = 'Все разделы сайта, услуги и цены, примеры работ, статьи по темам и города выезда.';
+const description =
+  'Найдите услугу, комплект видеонаблюдения или город выезда «ВИДЕОХРАНИТЕЛЬ». Здесь собраны цены на монтаж, проекты, статьи о выборе техники и контакты.';
 export const generateMetadata = () => siteMetadata('Карта сайта', description, '/sitemap');
 
 export default async function Page() {
@@ -37,6 +39,12 @@ export default async function Page() {
       title: 'Услуги и цены',
       href: hidden.has('/services') ? undefined : '/services',
       groups: [...groups.values()],
+    },
+    {
+      id: 'kits',
+      title: 'Комплекты видеонаблюдения',
+      href: kitsPath,
+      groups: [{ links: kits.map((kit) => ({ href: kitPath(kit), label: kit.name + ' — ' + kit.cameras })) }],
     },
     {
       id: 'projects',

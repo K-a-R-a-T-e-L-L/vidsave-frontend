@@ -832,10 +832,61 @@ test('sitemap dates follow relevant published records and stay stable on unrelat
   }
 });
 
+test('regional surveillance kits have consistent prices, canonical URLs and distinct page titles', async () => {
+  const root = '/videonablyudenie/komplekty';
+  const catalog = await page(root);
+  const title = (html) => html.match(/<title>(.*?)<\/title>/)?.[1];
+  const home = await page('/');
+  const city = await page('/goroda/kemerovo');
+  assert.notEqual(title(home), title(city));
+  const header = home.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+  const footer = home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+  assert.ok(header.includes('href="' + root + '">Комплекты</a>'));
+  assert.ok(footer.includes('href="' + root + '"'));
+  assert.ok(footer.includes('href="' + root + '#compare"'));
+  assert.ok(catalog.includes('Как выбрать видеонаблюдение для частного дома или дачи'));
+  assert.ok(catalog.includes('href="/services/ustanovka-ip-kamer"'));
+  const cameraService = await page('/services/ustanovka-ip-kamer');
+  assert.ok(cameraService.includes('href="' + root + '/byudzhetnyj"'));
+  assert.ok(!cameraService.includes('href="' + root + '/gotovoe-reshenie"'));
+  const climate = await page('/kondicionery');
+  assert.ok(!climate.includes('href="' + root + '/byudzhetnyj"'));
+  for (const html of [home, city, await page('/for-home'), await page('/videonablyudenie')]) {
+    const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? '';
+    assert.ok(main.includes('href="' + root + '"'));
+  }
+  const titles = new Set([title(catalog)]);
+  for (const [slug, price] of Object.entries({
+    '4g-lite': 16300,
+    byudzhetnyj: 24400,
+    'dostupnaya-bezopasnost': 41400,
+    'gotovoe-reshenie': 56200,
+    'maksimum-detalej': 81200,
+  })) {
+    const path = root + '/' + slug;
+    assert.ok(catalog.includes('href="' + path + '"'), path);
+    const html = await page(path);
+    assert.ok(html.includes('rel="canonical" href="https://recsave.ru' + path + '"'), path);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    titles.add(title(html));
+    const service = jsonLd(html).find((item) => item['@type'] === 'Service');
+    assert.equal(service.offers.price, price);
+    assert.equal(service.offers.priceCurrency, 'RUB');
+    assert.match(html, /Как принять работу/);
+    assert.match(html, /Как записывается видео и где его смотреть/);
+    assert.match(html, /Пример размещения камер/);
+    assert.match(html, /дороже|дешевле/);
+    assert.ok(html.includes('data-kit="' + slug + '"'));
+  }
+  assert.equal(titles.size, 6);
+  await page(root + '/missing', 404);
+});
+
 test('sitemap, robots and YML retain public semantics and omit empty sections and private routes', async () => {
   const sitemap = await page('/sitemap.xml');
-  assert.equal((sitemap.match(/<url>/g) ?? []).length, 43);
-  assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, 43);
+  assert.equal((sitemap.match(/<url>/g) ?? []).length, 49);
+  assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, 49);
+  assert.equal((sitemap.match(/<loc>https:\/\/recsave\.ru\/videonablyudenie\/komplekty/g) ?? []).length, 6);
   assert.doesNotMatch(sitemap, /Invalid Date/);
   const directory = (await page('/sitemap')).match(/<main[\s\S]*?<\/main>/)?.[0];
   for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
@@ -1206,12 +1257,29 @@ function jsonLd(html) {
   );
 }
 test('FAQ schema matches rendered answers and contact address follows current settings', async () => {
-  for (const route of ['/', '/for-home', '/for-business', '/videonablyudenie']) {
+  const catalog = '/videonablyudenie/komplekty';
+  const seen = new Set();
+  for (const route of [
+    '/',
+    '/for-home',
+    '/for-business',
+    '/videonablyudenie',
+    '/kondicionery',
+    '/elektromontazh',
+    catalog,
+    ...['4g-lite', 'byudzhetnyj', 'dostupnaya-bezopasnost', 'gotovoe-reshenie', 'maksimum-detalej'].map(
+      (slug) => catalog + '/' + slug,
+    ),
+  ]) {
     const html = await page(route);
     const faq = jsonLd(html).find((item) => item['@type'] === 'FAQPage');
     assert.ok(faq?.mainEntity.length, route);
     for (const item of faq.mainEntity) {
       assert.equal(item['@type'], 'Question');
+      for (const value of [item.name, item.acceptedAnswer.text]) {
+        assert.ok(!seen.has(value), route + ' repeated FAQ: ' + value);
+        seen.add(value);
+      }
       assert.equal(item.acceptedAnswer['@type'], 'Answer');
       // Exclude JSON-LD and RSC scripts: answers must exist in visible/expandable HTML too.
       const visible = html.replace(/<script[\s\S]*?<\/script>/g, '');
@@ -1606,6 +1674,23 @@ test(
         JSON.stringify(ga),
         /Test Person|79001234567|private-message|private-search|private-mail|mailto:|tel:/,
       );
+      await tab.goto(origin + '/videonablyudenie/komplekty/4g-lite');
+      await tab.waitForFunction(() => window.dataLayer?.some((a) => a[1] === 'kit_view'));
+      await tab.locator('a[data-kit="4g-lite"]').first().click();
+      for (const goal of ['kit_view', 'kit_request']) {
+        assert.ok(
+          (await queue()).some(
+            ([, cmd, name, params]) => cmd === 'reachGoal' && name === goal && params?.kit_slug === '4g-lite',
+          ),
+          goal,
+        );
+        assert.ok(
+          (await google()).some(
+            ([cmd, name, params]) => cmd === 'event' && name === goal && params?.kit_slug === '4g-lite',
+          ),
+          goal,
+        );
+      }
       await tab.goto(origin + '/privacy');
       await tab.getByText('Отозвать согласие').click();
       const before = await google();
@@ -1618,6 +1703,65 @@ test(
       assert.equal(await tab.evaluate(() => typeof window.ym), 'undefined');
       assert.equal(await tab.evaluate(() => typeof window.gtag), 'undefined');
       assert.equal(loads, count);
+      // Drain in-flight fixture requests (including the favicon) before browser.close disposes route.fetch.
+      await tab.unrouteAll({ behavior: 'wait' });
+    } finally {
+      await browser.close();
+    }
+  },
+);
+
+test(
+  'kit coverage, card target and FAQ closing height',
+  { skip: process.env.VIDSAVE_HOME_BROWSER_TESTS !== '1', timeout: 90000 },
+  async () => {
+    const { chromium } = await import('@playwright/test');
+    const browser = await chromium.launch({ headless: false });
+    try {
+      const tab = await browser.newPage({ reducedMotion: 'no-preference' });
+      await tab.route('**/*', (route) =>
+        new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+      );
+      const catalog = origin + '/videonablyudenie/komplekty';
+      await tab.goto(catalog);
+      const plan = tab.locator('section[aria-label="Пример размещения камер"]');
+      for (const [n, matches] of [
+        [4, 1],
+        [1, 1],
+        [2, 3],
+      ]) {
+        await plan.getByRole('button', { name: new RegExp('^' + n + ' ') }).click();
+        await tab.waitForFunction(
+          (count) => document.querySelectorAll('section[aria-label="Пример размещения камер"] li').length === count,
+          n,
+        );
+        assert.equal(await plan.locator('a').count(), matches);
+        const marker = plan.getByRole('button', { name: 'Камера ' + n + ' —' });
+        await marker.click();
+        assert.equal(await plan.locator('li button').last().getAttribute('aria-pressed'), 'true');
+        await plan.locator('li button').last().click();
+        assert.equal(await marker.getAttribute('aria-pressed'), 'false');
+      }
+      const question = tab.locator('main details').filter({ hasText: 'На сколько дней хватит памяти' }).first();
+      const heights = await question.evaluate(async (element) => {
+        const summary = element.querySelector('summary');
+        const height = () => element.getBoundingClientRect().height;
+        const closed = height();
+        summary.click();
+        await Promise.all(element.getAnimations().map((animation) => animation.finished));
+        const open = height();
+        summary.click();
+        const animation = element.getAnimations()[0];
+        const end = parseFloat(animation.effect.getKeyframes().at(-1).height);
+        await animation.finished;
+        return { closed, open, end };
+      });
+      assert.ok(heights.open > heights.closed && Math.abs(heights.end - heights.closed) < 1);
+      const card = tab.locator('article:has(a[data-kit="byudzhetnyj"])').first();
+      await card.locator('p').evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const box = await card.locator('p').boundingBox();
+      await tab.mouse.click(box.x + 20, box.y + 5);
+      await tab.waitForURL(catalog + '/byudzhetnyj');
     } finally {
       await browser.close();
     }

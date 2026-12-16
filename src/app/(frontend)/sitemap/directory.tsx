@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {
   IconArrowUpRight,
   IconSearch,
+  IconVideo,
   IconX,
   IconListTree,
   IconTools,
@@ -17,6 +18,7 @@ import styles from './directory.module.scss';
 const icons = {
   main: IconListTree,
   catalog: IconTools,
+  kits: IconVideo,
   projects: IconPhoto,
   articles: IconBook,
   cities: IconMapPin,

@@ -1,6 +1,7 @@
 'use client';
 import { homeOrder } from '@/app/lib/home-order';
 import CityLinks from '../CityLinks';
+import { KitPreview } from '../Kits';
 import RobotProcess from '../RobotProcess';
 import FaqSchema from '../FaqSchema';
 
@@ -525,16 +526,26 @@ function Questions() {
   const { companyData, contactData, settings } = useContactData();
   const faq = [
     {
-      question: 'От чего зависит стоимость работ?',
+      question: 'Как получить предварительную смету до выезда мастера?',
       answer:
-        'В каталоге указаны цены на отдельные работы. Итог зависит от объёма монтажа и условий на объекте. Для расчёта сообщите адрес. План или фото можно отправить по почте.',
+        'Укажите город, тип объекта и что хотите установить. По фотографиям и размерам оценим объём работы и материалы. Если часть оборудования уже куплена, пришлите модели, чтобы учесть их в расчёте. После осмотра уточним длину трасс и доступ к месту монтажа.',
+    },
+    {
+      question: 'С чего начать, если ещё не выбрал оборудование?',
+      answer:
+        'Опишите результат, который вам нужен. Для видеонаблюдения это может быть просмотр двора с телефона, для кондиционера — охлаждение двух комнат, для электрики — подключение новой кухни. По этим задачам подберём варианты и объясним, чем они отличаются по стоимости.',
     },
     { question: 'Какая гарантия на монтаж?', answer: settings.workWarranty || '' },
     { question: 'Как оформить и оплатить работы?', answer: settings.workContract || '' },
     { question: 'Сколько стоит выезд и замер?', answer: settings.workVisit || '' },
     {
-      question: 'Как обсудить задачу?',
-      answer: 'Позвоните по номеру ' + contactData.phoneLabel + ' или напишите на ' + companyData.email + '.',
+      question: 'Как обсудить сразу несколько работ на одном объекте?',
+      answer:
+        'Позвоните по номеру ' +
+        contactData.phoneLabel +
+        ' или напишите на ' +
+        companyData.email +
+        '. Перечислите задачи в одном сообщении и приложите план. Например, до отделки удобно вместе обсудить трассу кондиционера, питание камер и расположение розеток.',
     },
   ].filter((item) => item.answer);
   return (
@@ -582,6 +593,7 @@ export default function Home({
       <QuickLinks />
       <Directions />
       <PopularServices services={services} />
+      <KitPreview home />
       <WorkProcess />
       <Advantages />
       <ContentPreview kind="projects" items={projects} />

@@ -11,9 +11,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useContactData } from '@/app/components/CmsContent';
 import { publicNavigation } from '@/app/lib/site';
+import { kitsPath } from '@/app/lib/kits';
 import styles from './styles.module.scss';
 
-const navigation = publicNavigation;
+const navigation = [
+  publicNavigation[0],
+  { href: kitsPath, label: 'Комплекты видеонаблюдения' },
+  ...publicNavigation.slice(1),
+];
 
 function DesktopMenu({
   className,
@@ -92,7 +97,9 @@ export default function Header() {
   const closeMenu = () => setMenuOpened(false);
   const toggleTheme = () => setColorScheme(isDark ? 'light' : 'dark');
   const requestHref = '#request';
-  const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
+  const active = (href: string) =>
+    pathname === href ||
+    (pathname.startsWith(href + '/') && !(href === '/videonablyudenie' && pathname.startsWith(kitsPath)));
 
   return (
     <header className={`${styles.header} ${pathname === '/' ? styles.homeHeader : ''}`}>
@@ -135,7 +142,7 @@ export default function Header() {
             </div>
           </DesktopMenu>
           {navigation
-            .filter((item) => ['/projects', '/about', '/contacts'].includes(item.href))
+            .filter((item) => [kitsPath, '/projects', '/about', '/contacts'].includes(item.href))
             .map((item) => (
               <Link
                 className={styles.navLink}
@@ -143,7 +150,7 @@ export default function Header() {
                 key={item.href}
                 aria-current={active(item.href) ? 'page' : undefined}
               >
-                {item.href === '/projects' ? 'Проекты' : item.label}
+                {item.href === kitsPath ? 'Комплекты' : item.href === '/projects' ? 'Проекты' : item.label}
               </Link>
             ))}
         </nav>

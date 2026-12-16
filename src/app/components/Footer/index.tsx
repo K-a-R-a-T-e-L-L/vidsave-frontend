@@ -3,6 +3,7 @@ import CityLinks from '../CityLinks';
 import ContactLinks from '../ContactLinks';
 import BrandLogo from '../BrandLogo';
 import Link from 'next/link';
+import { kitsPath } from '@/app/lib/kits';
 import { useContactData } from '@/app/components/CmsContent';
 import styles from './styles.module.scss';
 const groups = [
@@ -10,6 +11,7 @@ const groups = [
     title: 'Направления',
     links: [
       ['/videonablyudenie', 'Видеонаблюдение'],
+      [kitsPath, 'Комплекты видеонаблюдения'],
       ['/kondicionery', 'Кондиционеры'],
       ['/elektromontazh', 'Электромонтаж'],
       ['/services', 'Все услуги и цены'],
@@ -19,6 +21,7 @@ const groups = [
     title: 'Для вашего объекта',
     links: [
       ['/for-home', 'Для дома'],
+      [kitsPath + '#compare', 'Сравнить комплекты'],
       ['/for-business', 'Для бизнеса'],
       ['/projects', 'Наши работы'],
     ],

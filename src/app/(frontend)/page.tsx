@@ -1,4 +1,4 @@
-import { cmsPageMetadata, getContentList, getCmsBootstrap } from '@/app/lib/cms';
+import { cmsPageMetadata, getContentList } from '@/app/lib/cms';
 import JsonLd from '@/app/components/JsonLd';
 import Layout from '@/app/components/Layout';
 import { siteConfig } from '@/app/lib/site';
@@ -6,12 +6,10 @@ import { siteConfig } from '@/app/lib/site';
 import { getPublishedServices, getPublishedCategories } from '@/app/lib/catalog';
 
 export async function generateMetadata() {
-  const { settings } = await getCmsBootstrap();
   return cmsPageMetadata(
     'home',
     'Видеонаблюдение, кондиционеры и электромонтаж в Кемерове',
-    'Устанавливаем камеры и кондиционеры, монтируем электрику в Кемерове и по Кузбассу. Цены, примеры монтажа и расчёт сметы. ' +
-      (settings.workWarranty ?? ''),
+    'Видеонаблюдение, кондиционеры и электромонтаж в Кемерове и Кузбассе. Сравните цены на работы и комплекты, посмотрите фото объектов и запросите смету.',
     '/',
   );
 }

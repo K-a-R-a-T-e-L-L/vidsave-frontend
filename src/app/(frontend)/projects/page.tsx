@@ -11,7 +11,8 @@ export async function generateMetadata({ searchParams }: Props) {
   return {
     ...(await siteMetadata(
       'Наши работы — ВИДЕОХРАНИТЕЛЬ',
-      'Опубликованные проекты компании: задачи объектов, выполненные решения и фотографии.',
+      'Фото выполненных работ «ВИДЕОХРАНИТЕЛЬ» в Кузбассе. Посмотрите, как установлены камеры, сплит-системы, освещение и розетки на разных объектах.' +
+        (page > 1 ? ' Страница ' + page + '.' : ''),
       '/projects' + (page > 1 ? '?page=' + page : ''),
     )),
     robots: { index: list.total > 0 && !query.search, follow: true, 'max-image-preview': 'large' as const },

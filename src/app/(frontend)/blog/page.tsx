@@ -10,7 +10,8 @@ export async function generateMetadata({ searchParams }: Props) {
   const list = await getContentList('posts', 'limit=1');
   const metadata = await siteMetadata(
     'Блог о видеонаблюдении и монтаже',
-    'Опубликованные материалы компании о видеонаблюдении, монтаже и обслуживании.',
+    'Как выбрать камеры для дома и магазина, сравнить сметы на кондиционер и принять электромонтаж. Практические советы компании «ВИДЕОХРАНИТЕЛЬ».' +
+      (page > 1 ? ' Страница ' + page + '.' : ''),
     '/blog' + (page > 1 ? '?page=' + page : ''),
   );
   return {

@@ -1,6 +1,8 @@
 import { selectReading } from '@/app/components/WorkGuide/reading';
 import { servicesForDirection } from './catalog-format';
 import { homeOrder } from './home-order';
+import { kits, kitPath, kitsPath } from './kits';
+import { kitResources, matchingKits } from './kit-links';
 import { audienceContent } from './public-content';
 import { cityPath, serviceCities } from './service-area';
 import type { getSitemapContent } from './sitemap-content';
@@ -8,8 +10,10 @@ import type { getSitemapContent } from './sitemap-content';
 // Editorial releases for source-managed copy. Advance only when that copy changes,
 // never on request, build, deployment or a purely visual change.
 const editorial = {
-  about: '2026-11-22T10:52:03Z',
-  audiences: '2026-11-28T12:52:54Z',
+  faq: '2026-12-16T14:38:00Z',
+  kits: '2026-12-16T14:38:00Z',
+  about: '2026-12-16T14:38:00Z',
+  audiences: '2026-12-16T14:38:00Z',
   contacts: '2026-12-12T11:06:43Z',
   catalog: '2026-12-12T08:25:27Z',
   directory: '2026-12-12T09:13:58Z',
@@ -44,6 +48,7 @@ export function sectionDates({
       '/',
       latest(
         editorial.catalog,
+        editorial.faq,
         dates.home,
         work,
         contact,
@@ -53,7 +58,7 @@ export function sectionDates({
       ),
     ],
     ['/contacts', latest(editorial.contacts, contact)],
-    ['/about', latest(editorial.about)],
+    ['/about', latest(editorial.about, contact)],
     ['/services', latest(editorial.catalog, changed(services), dates.catalog ?? dates.initial, work)],
     ['/blog', blog],
     ['/projects', portfolio],
@@ -78,6 +83,7 @@ export function sectionDates({
       directions[kind],
       latest(
         editorial.catalog,
+        editorial.faq,
         dates['serviceExamples:' + kind] ?? dates.initial,
         changed(items),
         changed(related.articles),
@@ -93,12 +99,44 @@ export function sectionDates({
       cityPath(slug),
       latest(
         editorial.catalog,
+        editorial.faq,
         prices,
         dates['cityBriefs:' + slug] ?? dates.initial,
         article?.updatedAt,
         slug === 'kemerovo' ? contact : undefined,
       ),
     );
+  }
+  for (const kit of [undefined, ...kits]) {
+    result.set(
+      kit ? kitPath(kit) : kitsPath,
+      latest(
+        editorial.kits,
+        contact,
+        changed(kitResources('blog', posts, kit)),
+        changed(kitResources('projects', projects, kit)),
+        changed(kitResources('services', services, kit)),
+      ),
+    );
+  }
+  for (const [kind, items] of [
+    ['services', services],
+    ['blog', posts],
+    ['projects', projects],
+  ] as const) {
+    for (const item of items) {
+      if (matchingKits(kind, item.slug).length)
+        result.set('/' + kind + '/' + item.slug, latest(item.updatedAt, editorial.kits));
+    }
+  }
+  for (const path of [
+    '/',
+    '/for-home',
+    '/videonablyudenie',
+    '/sitemap',
+    ...serviceCities.map((c) => cityPath(c.slug)),
+  ]) {
+    result.set(path, latest(result.get(path), editorial.kits));
   }
   return result;
 }

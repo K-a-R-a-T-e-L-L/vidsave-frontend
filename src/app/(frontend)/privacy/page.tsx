@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/app/lib/site';
 export const metadata = {
   ...createPageMetadata(
     'Политика обработки данных',
-    'Опубликованный документ компании об обработке персональных данных.',
+    'Как «ВИДЕОХРАНИТЕЛЬ» обрабатывает данные заявок на recsave.ru, для чего используются файлы cookie и куда обратиться по вопросам конфиденциальности.',
     '/privacy',
   ),
   robots: { index: false, follow: true },
