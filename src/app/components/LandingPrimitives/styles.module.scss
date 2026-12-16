@@ -1,3 +1,11 @@
+.intro {
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--page-intro-padding, 28px);
+}
+.intro > .backdrop {
+  top: 0;
+}
 .backdrop {
   position: absolute;
   z-index: -2;

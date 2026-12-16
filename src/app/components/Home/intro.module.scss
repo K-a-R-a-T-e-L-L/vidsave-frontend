@@ -6,7 +6,8 @@
   --hero-base: #f3f8ff;
   position: relative;
   isolation: isolate;
-  margin-top: -79px;
+  margin-top: calc(-79px - var(--site-contact-height));
+  padding-top: var(--site-contact-height);
   background: var(--hero-base);
   color: #102b50;
 }

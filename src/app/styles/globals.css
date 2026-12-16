@@ -15,6 +15,7 @@
   --site-card-shadow: 0 15px 46px rgb(19 58 105 / 7%);
   --site-radius: 24px;
   --site-container: 1240px;
+  --site-contact-height: 41px;
   --site-h1-size: clamp(38px, 3.65vw, 52px);
   --site-h1-leading: 1.06;
   --site-hero-body-size: 16px;
@@ -22,6 +23,12 @@
   --site-hero-button-height: 49px;
   --site-hero-button-padding: 27px;
   scroll-padding-top: 96px;
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --site-contact-height: 0px;
+  }
 }
 
 html[data-mantine-color-scheme='dark'] {

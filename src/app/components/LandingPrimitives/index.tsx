@@ -13,6 +13,16 @@ import styles from './styles.module.scss';
 export function HeroBackdrop() {
   return <div className={styles.backdrop} aria-hidden="true" />;
 }
+
+export function PageIntro({ children, backdrop = true }: { children: ReactNode; backdrop?: boolean }) {
+  return (
+    <div className={styles.intro}>
+      {backdrop && <HeroBackdrop />}
+      {children}
+    </div>
+  );
+}
+
 export function HeroControls({
   secondaryHref = '#system',
   primaryLabel = 'Обсудить мой объект',

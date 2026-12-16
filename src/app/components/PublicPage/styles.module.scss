@@ -1,7 +1,7 @@
 .main {
   width: min(100% - 48px, var(--site-container));
   margin: 0 auto;
-  padding: 28px 0 80px;
+  padding-bottom: 80px;
 }
 .breadcrumbs {
   color: var(--site-muted);
@@ -411,12 +411,6 @@
 .main {
   display: flex;
   flex-direction: column;
-}
-.breadcrumbs {
-  order: -20;
-}
-.hero {
-  order: -10;
 }
 .cta {
   order: 10000;

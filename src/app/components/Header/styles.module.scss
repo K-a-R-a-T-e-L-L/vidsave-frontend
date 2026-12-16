@@ -1,11 +1,24 @@
 .header {
   position: sticky;
   z-index: 50;
-  top: 0;
+  top: calc(-1 * var(--site-contact-height));
   width: 100%;
   border-bottom: 1px solid var(--site-border);
   background: color-mix(in srgb, var(--site-bg) 94%, transparent);
   backdrop-filter: blur(14px);
+}
+.header:has(.contactBar :focus-visible) {
+  top: 0;
+}
+.contactBar {
+  height: var(--site-contact-height);
+  background: var(--site-bg-secondary);
+  border-bottom: 1px solid var(--site-border);
+}
+.contactBar > div,
+.inner {
+  width: min(100% - 128px, 1280px);
+  margin: 0 auto;
 }
 .homeHeader {
   background: rgb(243 248 255 / 78%);
@@ -15,12 +28,10 @@
 }
 .inner {
   display: flex;
-  width: min(100% - 128px, 1280px);
   height: 78px;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin: 0 auto;
 }
 .brand {
   display: inline-flex;
@@ -71,8 +82,7 @@
   display: block;
   font-size: inherit;
 }
-.phone,
-.mobilePhone {
+.phone {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -90,8 +100,7 @@
   white-space: normal;
   color: var(--site-muted);
 }
-.phone svg,
-.mobilePhone svg {
+.phone svg {
   color: var(--site-accent);
 }
 .themeButton {
@@ -169,17 +178,12 @@
   flex-direction: column;
   gap: 5px;
 }
-.mobileNav > a:not(.mobilePhone):not(.mobileCta) {
+.mobileNav > a:not(.mobileCta) {
   padding: 14px 12px;
   border-bottom: 1px solid var(--site-border);
   color: var(--site-text);
   font-size: 15px;
   font-weight: 700;
-}
-.mobilePhone {
-  margin: 12px 0;
-  padding: 12px;
-  font-size: 15px;
 }
 .navLink[aria-current='page'],
 .mobileNav a[aria-current='page'] {
@@ -201,8 +205,11 @@
   overflow: visible;
 }
 @media (max-width: 1250px) {
+  .contactBar > div,
   .inner {
     width: calc(100% - 64px);
+  }
+  .inner {
     gap: 18px;
   }
   .actions {
@@ -213,6 +220,7 @@
   }
 }
 @media (max-width: 1000px) {
+  .contactBar,
   .desktopNav,
   .cityMenu,
   .headerCta {

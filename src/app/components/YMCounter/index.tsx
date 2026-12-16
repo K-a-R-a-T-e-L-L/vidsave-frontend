@@ -125,11 +125,10 @@ function Navigation({ id }: { id: string }) {
 export function YMCounter() {
   const { settings } = useCms();
   const id = settings.analyticsId;
-  if (process.env.NODE_ENV !== 'production') return null;
   return (
     <>
       <Suspense fallback={null}>
-        <Navigation key={id} id={id} />
+        {process.env.NODE_ENV === 'production' && <Navigation key={id} id={id} />}
         <GoogleAnalytics />
       </Suspense>
       {validCounter(id) && (

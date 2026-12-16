@@ -1,7 +1,7 @@
 'use client';
 import { IconAt, IconArrowUpRight, IconBrandTelegram, IconBrandVk, IconMapPin, IconPhone } from '@tabler/icons-react';
 import Link from 'next/link';
-import Image from 'next/image';
+import MaxOutline from '../ContactLinks/MaxOutline';
 import { useContactData } from '@/app/components/CmsContent';
 import Map from '../Map';
 import styles from './styles.module.scss';
@@ -31,7 +31,7 @@ export default function Contacts({ embedded = false }: { embedded?: boolean }) {
       label: 'MAX',
       value: settings.maxUrl ? 'Написать в MAX' : contactData.maxPhone,
       href: settings.maxUrl,
-      icon: <Image src="/images/contact-methods/max.svg" width={20} height={20} alt="" unoptimized />,
+      icon: <MaxOutline />,
       showNumber: true,
     },
     {

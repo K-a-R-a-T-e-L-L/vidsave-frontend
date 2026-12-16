@@ -2,12 +2,12 @@
 import { IconBrandTelegram, IconPhone, IconMail, IconMapPin } from '@tabler/icons-react';
 import { useContactData } from '../CmsContent';
 import Link from 'next/link';
-import Image from 'next/image';
+import MaxOutline from '../ContactLinks/MaxOutline';
 import LeadForm from '../LeadForm';
 import styles from './styles.module.scss';
 export default function FeedbackSection() {
   const { contactData, settings } = useContactData();
-  const maxIcon = <Image src="/images/contact-methods/max.svg" width={19} height={19} alt="" unoptimized />;
+  const maxIcon = <MaxOutline size={19} />;
   return (
     <section id="request" className={styles.section} aria-labelledby="request-title">
       <div className={styles.intro}>

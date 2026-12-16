@@ -16,8 +16,17 @@ declare global {
   }
 }
 
+export function canTrackGoogle() {
+  return process.env.NODE_ENV === 'production' && location.origin === siteConfig.url;
+}
+
+function isLocalPreview() {
+  return process.env.NODE_ENV === 'development' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+}
+
 export function preference() {
-  if (process.env.NODE_ENV !== 'production' || location.origin !== siteConfig.url) return null;
+  if (isLocalPreview()) return temporary ?? 'pending';
+  if (!canTrackGoogle()) return null;
   if (temporary) return temporary;
   try {
     const saved = localStorage.getItem(preferenceKey);
@@ -37,6 +46,13 @@ function optOut() {
 }
 
 export function choose(value: Choice) {
+  if (isLocalPreview()) {
+    // Keep the preview interactive and reset it on a full reload.
+    temporary = value;
+    window.dispatchEvent(new Event(change));
+    return;
+  }
+  if (!canTrackGoogle()) return;
   if (value === 'denied') optOut();
   try {
     localStorage.setItem(preferenceKey, value);
@@ -83,7 +99,7 @@ export function googleUrl(value: string) {
 }
 
 export function googleView(url: string, previous: string) {
-  if (preference() !== 'granted') return;
+  if (!canTrackGoogle() || preference() !== 'granted') return;
   try {
     window[disableKey] = false;
     const page = { page_location: url, page_referrer: previous };

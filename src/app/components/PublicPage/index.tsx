@@ -1,4 +1,4 @@
-import { HeroBackdrop, HeroControls } from '@/app/components/LandingPrimitives';
+import { HeroControls, PageIntro } from '@/app/components/LandingPrimitives';
 import JsonLd from '../JsonLd';
 import { pageMedia } from '@/app/lib/page-media';
 import FeedbackSection from '../FeedbackSection';
@@ -69,7 +69,6 @@ export function PageHero({
 }) {
   return (
     <div className={styles.hero}>
-      <HeroBackdrop />
       <div>
         <span className={styles.eyebrow}>ВИДЕОХРАНИТЕЛЬ · Кемерово</span>
         <h1>
@@ -163,18 +162,20 @@ export function PublicPage({
     <div className="public-site">
       <Header />
       <main className={`${styles.main} ${editorial ? styles.editorial : ''}`} id="main-content">
-        <Breadcrumbs items={crumbs ?? [{ label: title, href: path }]} />
         <Content>
-          {hero ?? (
-            <PageHero
-              title={title}
-              description={description}
-              image={pageMedia[path]?.src ?? image}
-              imageAlt={pageMedia[path]?.alt}
-              actions={editorial}
-              pagePath={path}
-            />
-          )}
+          <PageIntro backdrop={hero == null}>
+            <Breadcrumbs items={crumbs ?? [{ label: title, href: path }]} />
+            {hero ?? (
+              <PageHero
+                title={title}
+                description={description}
+                image={pageMedia[path]?.src ?? image}
+                imageAlt={pageMedia[path]?.alt}
+                actions={editorial}
+                pagePath={path}
+              />
+            )}
+          </PageIntro>
           {editorial && <div id="page-content" className={styles.contentAnchor} />}
           {children}
         </Content>

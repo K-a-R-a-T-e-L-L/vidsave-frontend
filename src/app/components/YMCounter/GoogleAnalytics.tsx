@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { choose, googleUrl, googleView, measurementId, preference, subscribe } from './google';
+import { canTrackGoogle, choose, googleUrl, googleView, measurementId, preference, subscribe } from './google';
 import styles from './consent.module.scss';
 
 const serverChoice = () => null;
@@ -25,15 +25,16 @@ function PageViews() {
 export function GoogleAnalytics() {
   const choice = useSyncExternalStore(subscribe, preference, serverChoice);
   const pathname = usePathname();
-  if (choice === 'granted') return <PageViews />;
+  if (choice === 'granted' && canTrackGoogle()) return <PageViews />;
   if (choice !== 'pending' || pathname === '/privacy') return null;
   return (
-    <aside className={styles.notice} aria-label="Разрешение на Google Analytics">
-      <p>
-        Разрешить Google Analytics использовать cookie для статистики посещений и заявок?{' '}
-        <Link href="/privacy#analytics">Подробнее</Link>
+    <aside className={styles.notice} data-preview={!canTrackGoogle()} aria-label="Файлы cookie">
+      <p id="cookie-notice">
+        С вашего согласия мы используем файлы cookie для статистики. <Link href="/privacy#analytics">Настройки</Link>
       </p>
-      <Choices />
+      <button type="button" aria-describedby="cookie-notice" onClick={() => choose('granted')}>
+        Хорошо
+      </button>
     </aside>
   );
 }
@@ -57,7 +58,13 @@ export function GoogleSettings() {
   return (
     <section id="analytics" className={styles.settings}>
       <h2>Настройки Google Analytics</h2>
-      <p role="status">{choice === 'granted' ? 'Статистика включена.' : 'Статистика отключена.'}</p>
+      <p role="status">
+        {canTrackGoogle()
+          ? choice === 'granted'
+            ? 'Статистика включена.'
+            : 'Статистика отключена.'
+          : 'Предпросмотр. Статистика не отправляется. При обновлении страницы выбор сбросится.'}
+      </p>
       {choice === 'pending' ? (
         <Choices />
       ) : (

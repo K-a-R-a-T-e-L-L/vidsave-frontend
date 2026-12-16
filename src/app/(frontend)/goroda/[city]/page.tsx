@@ -11,7 +11,7 @@ import {
   IconTools,
 } from '@tabler/icons-react';
 import Artwork from '@/app/components/Artwork';
-import { HeroBackdrop, HeroControls } from '@/app/components/LandingPrimitives';
+import { HeroControls, PageIntro } from '@/app/components/LandingPrimitives';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import FeedbackSection from '@/app/components/FeedbackSection';
@@ -69,40 +69,41 @@ export default async function CityPage({ params }: Props) {
       <div className="public-site">
         <Header />
         <main id="main-content" className={styles.main}>
-          <Breadcrumbs
-            items={[
-              { label: 'Города выезда', href: '/contacts#goroda' },
-              { label: city.name, href: city.path },
-            ]}
-          />
-          <header className={styles.hero}>
-            <HeroBackdrop />
-            <div className={styles.heroCopy}>
-              <div className={styles.location}>
-                <IconMapPin size={17} aria-hidden="true" />
-                Выезд по Кузбассу
+          <PageIntro>
+            <Breadcrumbs
+              items={[
+                { label: 'Города выезда', href: '/contacts#goroda' },
+                { label: city.name, href: city.path },
+              ]}
+            />
+            <header className={styles.hero}>
+              <div className={styles.heroCopy}>
+                <div className={styles.location}>
+                  <IconMapPin size={17} aria-hidden="true" />
+                  Выезд по Кузбассу
+                </div>
+                <h1>{city.title}</h1>
+                <p>
+                  Работаем в домах, квартирах и на объектах бизнеса. Согласуем состав работ, сроки и стоимость выезда по
+                  вашему адресу.
+                </p>
+                <HeroControls
+                  primaryLabel="Запросить расчёт"
+                  secondaryLabel="Услуги и цены"
+                  secondaryHref="#directions"
+                />
               </div>
-              <h1>{city.title}</h1>
-              <p>
-                Работаем в домах, квартирах и на объектах бизнеса. Согласуем состав работ, сроки и стоимость выезда по
-                вашему адресу.
-              </p>
-              <HeroControls
-                primaryLabel="Запросить расчёт"
-                secondaryLabel="Услуги и цены"
-                secondaryHref="#directions"
-              />
-            </div>
-            <div className={styles.photo}>
-              <MediaImage
-                src="/images/media-pack/page-contacts.webp"
-                alt="Специалист обсуждает установку оборудования с хозяйкой дома"
-                fill
-                sizes="(max-width: 900px) 94vw, (max-width: 1400px) 45vw, 620px"
-                priority
-              />
-            </div>
-          </header>
+              <div className={styles.photo}>
+                <MediaImage
+                  src="/images/media-pack/page-contacts.webp"
+                  alt="Специалист обсуждает установку оборудования с хозяйкой дома"
+                  fill
+                  sizes="(max-width: 900px) 94vw, (max-width: 1400px) 45vw, 620px"
+                  priority
+                />
+              </div>
+            </header>
+          </PageIntro>
           <nav id="directions" className={styles.nav} aria-label="Услуги в городе">
             {directions.map(({ id, label, photo, icon: Icon }) => (
               <a href={'#' + id} key={id}>

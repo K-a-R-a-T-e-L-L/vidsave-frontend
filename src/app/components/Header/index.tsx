@@ -4,6 +4,7 @@ import { ActionIcon, Burger, Button, Drawer, Tooltip } from '@mantine/core';
 import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
 import { IconArrowUpRight, IconMoon, IconPhone, IconSun, IconMapPin, IconChevronDown } from '@tabler/icons-react';
 import CityLinks from '../CityLinks';
+import ContactLinks from '../ContactLinks';
 import BrandLogo from '../BrandLogo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -95,6 +96,9 @@ export default function Header() {
 
   return (
     <header className={`${styles.header} ${pathname === '/' ? styles.homeHeader : ''}`}>
+      <div className={styles.contactBar}>
+        <ContactLinks placement="strip" />
+      </div>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label="ВИДЕОХРАНИТЕЛЬ — на главную">
           <BrandLogo />
@@ -213,6 +217,7 @@ export default function Header() {
         id="mobile-navigation"
         classNames={{ content: styles.drawerContent, header: styles.drawerHeader, body: styles.drawerBody }}
       >
+        <ContactLinks placement="drawer" onNavigate={closeMenu} />
         <nav className={styles.mobileNav} aria-label="Мобильная навигация">
           <details
             className={styles.mobileCities}
@@ -237,9 +242,6 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
-          <Link className={styles.mobilePhone} href={contactData.phoneHref} onClick={closeMenu}>
-            <IconPhone size={18} aria-hidden="true" /> {contactData.phoneLabel}
-          </Link>
           <Button
             component={Link}
             href={requestHref}

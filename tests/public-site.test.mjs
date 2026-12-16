@@ -369,6 +369,20 @@ function attribute(html, name) {
   return html.match(new RegExp(`<meta name="${name}" content="([^"]*)"`))?.[1];
 }
 
+test('header and footer repeat public contact methods without inventing a MAX link', async () => {
+  const html = await page('/');
+  for (const area of ['header', 'footer']) {
+    const region = html.match(new RegExp(`<${area}\\b[\\s\\S]*?</${area}>`))?.[0] ?? '';
+    assert.equal((region.match(/href="tel:/g) ?? []).length, 2, area);
+    assert.ok(region.includes(`href="mailto:${content.settings.email}"`), area);
+    assert.ok(region.includes('href="/contacts#karta"'), area);
+    for (const name of ['telegram', 'vk', 'avito', 'max']) {
+      assert.ok(region.includes(`/images/contact-methods/${name}.svg`), area + ' ' + name);
+    }
+    assert.doesNotMatch(region, /href="https:\/\/max\.ru\//);
+  }
+});
+
 test('all sections have one server-rendered H1, distinct metadata and canonical; navigation links are real routes', async () => {
   const titles = [],
     descriptions = [];
@@ -948,9 +962,19 @@ test(
       await page.goto(origin + '/contacts', { waitUntil: 'networkidle' });
       assert.ok(await page.locator('a[href="tel:+79007776655"]').count());
       assert.equal(await page.locator('#contacts a[href="https://max.ru/u/test-profile"]').count(), 1);
+      for (const area of ['header', 'footer']) {
+        const region = page.locator(area);
+        assert.equal(await region.locator('a[href="tel:+79007776655"]').count(), 1);
+        assert.equal(await region.locator('a[href="https://max.ru/u/test-profile"] img[src$="/max.svg"]').count(), 1);
+        assert.equal(await region.locator('a[href="/contacts#karta"]').count(), 1);
+      }
       adminContacts.maxUrl = '';
       await page.setViewportSize({ width: 375, height: 200 });
       await page.goto(origin + '/contacts', { waitUntil: 'networkidle' });
+      assert.equal(
+        await page.locator('header a[href^="https://max.ru/"], footer a[href^="https://max.ru/"]').count(),
+        0,
+      );
       const mapRoute = page.getByRole('link', { name: 'Построить маршрут в 2ГИС ↗' });
       assert.equal(await page.locator('iframe').count(), 0, 'Distant map does not load on arrival');
       await mapRoute.scrollIntoViewIfNeeded();
@@ -1415,10 +1439,15 @@ test(
         return route.fulfill({ response });
       });
       await tab.goto(origin + '/sitemap');
-      const banner = tab.getByRole('complementary', { name: 'Разрешение на Google Analytics' });
+      const banner = tab.getByRole('complementary', { name: 'Файлы cookie' });
       await banner.waitFor();
       assert.equal(googleLoads, 0);
-      await banner.getByText('Отказаться').click();
+      assert.equal(await banner.getByRole('button').count(), 1);
+      assert.doesNotMatch(await banner.innerText(), /Google Analytics/i);
+      await banner.getByRole('link', { name: 'Настройки' }).click();
+      await tab.waitForURL(origin + '/privacy#analytics');
+      await tab.locator('#analytics').getByText('Отказаться').click();
+      await tab.goto(origin + '/sitemap');
       await tab.reload();
       await tab.waitForFunction(() => window.ym?.a?.length >= 2);
       assert.equal(await banner.count(), 0);
@@ -1427,8 +1456,10 @@ test(
       await tab.evaluate(() => localStorage.removeItem('vidsave_ga4_v1'));
       loads = 0;
       await tab.reload();
-      await banner.getByRole('button', { name: 'Разрешить', exact: true }).click();
+      await banner.getByRole('button', { name: 'Хорошо', exact: true }).click();
       await tab.waitForFunction(() => window.dataLayer?.length >= 4);
+      assert.equal(await banner.count(), 0);
+      assert.equal(await tab.evaluate(() => localStorage.getItem('vidsave_ga4_v1')), 'granted');
       assert.equal(await tab.locator('#request a[href^="https://max.ru/"]').count(), 0);
       assert.match(await tab.locator('#request').innerText(), /MAX · \+7 /);
       for (const theme of ['light', 'dark']) {

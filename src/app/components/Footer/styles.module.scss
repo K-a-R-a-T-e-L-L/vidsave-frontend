@@ -33,16 +33,6 @@
   margin: 4px 0;
   max-width: 230px;
 }
-.phone {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.email {
-  color: var(--site-muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
 .nav {
   display: grid;
   grid-template-columns: 1.1fr 1fr 0.8fr 1.1fr;

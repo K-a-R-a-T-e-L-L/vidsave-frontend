@@ -1,5 +1,6 @@
 'use client';
 import CityLinks from '../CityLinks';
+import ContactLinks from '../ContactLinks';
 import BrandLogo from '../BrandLogo';
 import Link from 'next/link';
 import { useContactData } from '@/app/components/CmsContent';
@@ -51,12 +52,6 @@ export default function Footer() {
               <BrandLogo />
             </Link>
             <p>{settings.geography}</p>
-            <Link className={styles.phone} href={contactData.phoneHref}>
-              {contactData.phoneLabel}
-            </Link>
-            <Link className={styles.email} href={'mailto:' + settings.email}>
-              {settings.email}
-            </Link>
           </div>
           <nav className={styles.nav} aria-label="Навигация в подвале">
             {groups.map((group) => (
@@ -73,6 +68,7 @@ export default function Footer() {
             ))}
           </nav>
         </div>
+        <ContactLinks placement="footer" />
         <div className={styles.coverage}>
           <h2>Города выезда</h2>
           <CityLinks label="Города в подвале" className={styles.cityLinks} />
