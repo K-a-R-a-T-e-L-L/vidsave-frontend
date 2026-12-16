@@ -112,8 +112,8 @@ export function ObjectExplorer({
             src={`/images/surveillance/${audience}-v2`}
             alt={
               audience === 'home'
-                ? 'Иллюстрация дома с входом, двором и парковкой'
-                : 'Иллюстрация коммерческого здания с входом и территорией'
+                ? 'Зоны обзора камер у входа в частный дом, во дворе и на парковке'
+                : 'Зоны видеонаблюдения у входа в здание, на парковке и у ворот склада'
             }
           />
           {points.map(([x, y], i) => (
@@ -199,7 +199,7 @@ export function ServiceArea() {
           Контакты и карта <IconArrowUpRight size={18} />
         </Link>
       </div>
-      <Artwork src="/images/surveillance/region" alt="Декоративная иллюстрация географии работ в Кузбассе" />
+      <Artwork src="/images/surveillance/region" alt="Карта Кузбасса с отмеченными точками выезда монтажных бригад" />
     </div>
   );
 }

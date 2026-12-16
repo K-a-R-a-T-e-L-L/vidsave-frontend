@@ -11,7 +11,7 @@ import Image from '@/app/components/MediaImage';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPublishedServices } from '@/app/lib/catalog';
-import { catalogServicePrice } from '@/app/lib/catalog-format';
+import { catalogServicePrice, serviceImageAlt } from '@/app/lib/catalog-format';
 import { absoluteUrl, siteConfig } from '@/app/lib/site';
 import { PageSection, PublicPage, ServicePreview } from '@/app/components/PublicPage';
 import styles from '../services.module.scss';
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     service.seoTitle?.trim() || service.name + ' в Кемерове',
     serviceDescription(service),
     '/services/' + service.slug,
-    service.imagePath ? { url: service.imagePath, alt: service.imageAlt || service.name } : undefined,
+    service.imagePath ? { url: service.imagePath, alt: serviceImageAlt(service) } : undefined,
   );
 }
 export default async function Page({ params }: Props) {
@@ -114,7 +114,7 @@ export default async function Page({ params }: Props) {
             <div className={styles.photo}>
               <Image
                 src={service.imagePath}
-                alt={service.imageAlt || service.name}
+                alt={serviceImageAlt(service)}
                 fill
                 priority
                 sizes="(max-width: 800px) 94vw, (max-width: 1300px) 46vw, 580px"

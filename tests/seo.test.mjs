@@ -98,3 +98,16 @@ test('source files contain no references to the unmanaged old domain', async () 
   const sources = await Promise.all(files.map((file) => readFile(path.join(root, file), 'utf8')));
   assert.ok(sources.every((source) => !source.includes('https://vidsave.ru')));
 });
+
+test('catalog photos have distinct descriptions and respect captions on replacement uploads', async () => {
+  const { serviceImageAlt } = await loadTypeScript('src/app/lib/catalog-format.ts');
+  const labels = servicesModule.servicesList.map(({ id, name }) => {
+    const imagePath = '/images/services/service' + id + '.png';
+    const alt = serviceImageAlt({ imagePath, name, imageAlt: name });
+    assert.ok(alt.trim() && alt !== name);
+    assert.equal(serviceImageAlt({ imagePath, name, imageAlt: ' Своя подпись ' }), 'Своя подпись');
+    return alt;
+  });
+  assert.equal(new Set(labels).size, labels.length);
+  assert.equal(serviceImageAlt({ imagePath: '/media/new', imageAlt: ' ', name: 'Монтаж' }), 'Монтаж');
+});

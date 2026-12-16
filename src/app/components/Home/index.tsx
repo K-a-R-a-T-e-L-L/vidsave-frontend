@@ -26,7 +26,7 @@ import {
 import { EditableImage as Image, PageText, useContactData, ManagedSection } from '@/app/components/CmsContent';
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
-import { catalogServicePrice } from '@/app/lib/catalog-format';
+import { catalogServicePrice, serviceImageAlt } from '@/app/lib/catalog-format';
 import type { ContentItem } from '@/app/lib/cms-types';
 import type { CatalogService } from '@/app/lib/catalog-types';
 
@@ -290,7 +290,7 @@ function ServiceCard({ service }: { service: CatalogService }) {
           <Image
             src={service.imagePath}
             quality={75}
-            alt={service.imageAlt || service.name}
+            alt={serviceImageAlt(service)}
             fill
             sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 25vw"
           />
@@ -509,7 +509,12 @@ function Geography() {
           </Link>
         </div>
         <figure className={styles.regionArtwork}>
-          <Artwork src={surveillanceMedia.region} width={1200} height={800} />
+          <Artwork
+            src={surveillanceMedia.region}
+            alt="Карта Кузбасса с отмеченными точками выезда монтажных бригад"
+            width={1200}
+            height={800}
+          />
           <figcaption>
             <small>География работ</small>
             <strong>{settings.geography}</strong>

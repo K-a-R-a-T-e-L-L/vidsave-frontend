@@ -7,7 +7,7 @@ import Image from '@/app/components/MediaImage';
 import Link from 'next/link';
 import { absoluteUrl } from '@/app/lib/site';
 import type { CatalogService } from '@/app/lib/catalog-types';
-import { catalogServicePrice } from '@/app/lib/catalog-format';
+import { catalogServicePrice, serviceImageAlt } from '@/app/lib/catalog-format';
 import Header from '../Header';
 import Footer from '../Footer';
 import { PageText, CmsTitle, CmsIntro, ManagedSection, EditableImage, EditableFaq } from '@/app/components/CmsContent';
@@ -262,7 +262,7 @@ export function ServicePreview({ services, compact = false }: { services: Catalo
                 <Image
                   src={service.imagePath}
                   quality={75}
-                  alt={service.imageAlt || service.name}
+                  alt={serviceImageAlt(service)}
                   fill
                   sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 30vw"
                 />

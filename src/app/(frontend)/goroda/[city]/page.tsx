@@ -31,9 +31,27 @@ import styles from './styles.module.scss';
 
 type Props = { params: Promise<{ city: string }> };
 const directions = [
-  { id: 'videonablyudenie', label: 'Видеонаблюдение', photo: 'surveillance-day-owner', icon: IconCamera },
-  { id: 'kondicionery', label: 'Кондиционеры', photo: 'air-conditioning-day-owner', icon: IconSnowflake },
-  { id: 'elektromontazh', label: 'Электромонтаж', photo: 'electrical-day-owner', icon: IconBolt },
+  {
+    id: 'videonablyudenie',
+    label: 'Видеонаблюдение',
+    photo: 'surveillance-day-owner',
+    alt: 'Уличная камера под навесом у частного дома',
+    icon: IconCamera,
+  },
+  {
+    id: 'kondicionery',
+    label: 'Кондиционеры',
+    photo: 'air-conditioning-day-owner',
+    alt: 'Настенный кондиционер в светлой комнате у окна',
+    icon: IconSnowflake,
+  },
+  {
+    id: 'elektromontazh',
+    label: 'Электромонтаж',
+    photo: 'electrical-day-owner',
+    alt: 'Электрик подключает провода в распределительном щите',
+    icon: IconBolt,
+  },
 ] as const;
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -125,7 +143,7 @@ export default async function CityPage({ params }: Props) {
               <div className={styles.photo}>
                 <MediaImage
                   src="/images/media-pack/page-contacts.webp"
-                  alt="Специалист обсуждает установку оборудования с хозяйкой дома"
+                  alt="Монтажник показывает хозяйке место установки камеры у входа в дом"
                   fill
                   sizes="(max-width: 900px) 94vw, (max-width: 1400px) 45vw, 620px"
                   priority
@@ -134,12 +152,12 @@ export default async function CityPage({ params }: Props) {
             </header>
           </PageIntro>
           <nav id="directions" className={styles.nav} aria-label="Услуги в городе">
-            {directions.map(({ id, label, photo, icon: Icon }) => (
+            {directions.map(({ id, label, photo, alt, icon: Icon }) => (
               <a href={'#' + id} key={id}>
                 <div className={styles.thumb}>
                   <MediaImage
                     src={'/images/home-v2/' + photo + '.webp'}
-                    alt=""
+                    alt={alt}
                     fill
                     sizes="(max-width: 640px) 88px, (max-width: 1400px) 30vw, 410px"
                   />
@@ -155,7 +173,10 @@ export default async function CityPage({ params }: Props) {
           <section className={styles.section} id="videonablyudenie">
             <div className={styles.split}>
               <div className={styles.scene}>
-                <Artwork src="/images/surveillance/home-v2" alt="Схема частного дома с камерами у входа и въезда" />
+                <Artwork
+                  src="/images/surveillance/home-v2"
+                  alt="План участка с входом в дом, дорожкой и парковкой справа"
+                />
               </div>
               <div>
                 <h2>Установка видеонаблюдения</h2>
@@ -250,7 +271,12 @@ export default async function CityPage({ params }: Props) {
           </section>
           <KitPreview city={city.location} />
           <section className={styles.visit}>
-            <Artwork src="/images/surveillance/region" width={1200} height={800} />
+            <Artwork
+              src="/images/surveillance/region"
+              alt="Карта Кузбасса с отмеченными точками выезда монтажных бригад"
+              width={1200}
+              height={800}
+            />
             <div>
               <h2>{brief?.title || 'Выезд по вашему адресу'}</h2>
               {brief?.advice && <p>{brief.advice}</p>}

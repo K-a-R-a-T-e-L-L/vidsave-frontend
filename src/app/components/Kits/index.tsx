@@ -9,7 +9,9 @@ export function KitArt({ kit, large = false }: { kit: Kit; large?: boolean }) {
     <div className={s.art}>
       <Image
         src={kitImage(kit)}
-        alt={kit.cameras + ', ' + kit.network + ', ' + kit.storage}
+        alt={[kit.cameras, kit.count > 1 && kit.network, 'recorder' in kit && kit.recorder, kit.storage]
+          .filter(Boolean)
+          .join(', ')}
         width={1080}
         height={720}
         sizes={large ? '(max-width: 800px) 90vw, 550px' : '(max-width: 620px) 85vw, (max-width: 980px) 42vw, 360px'}

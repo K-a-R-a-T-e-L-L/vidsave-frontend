@@ -13,6 +13,7 @@ const scenarios = [
     href: '/for-home',
     link: 'Решения для дома',
     image: surveillanceMedia.home,
+    alt: 'Схема видеонаблюдения за входом в дом, двором и парковкой',
     zones: [
       {
         title: 'Вход и калитка',
@@ -44,6 +45,7 @@ const scenarios = [
     href: '/for-business',
     link: 'Решения для бизнеса',
     image: surveillanceMedia.business,
+    alt: 'План коммерческого объекта с парковкой, входом и воротами склада',
     zones: [
       {
         title: 'Вход и посетители',
@@ -114,7 +116,7 @@ export default function ZoneExplorer() {
             </div>
             <figure className={styles.visual}>
               <div className={styles.canvas}>
-                <Artwork src={scene.image} alt={`Иллюстрация объекта: ${scene.label.toLowerCase()}`} />
+                <Artwork src={scene.image} alt={scene.alt} />
                 <svg viewBox="0 0 1000 750" aria-hidden="true" className={styles.overlay}>
                   {scene.zones.map((zone, index) => (
                     <g key={zone.title} data-zone={index}>

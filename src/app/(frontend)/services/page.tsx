@@ -5,7 +5,7 @@ import { createPageMetadata } from '@/app/lib/site';
 import { PublicPage } from '@/app/components/PublicPage';
 import { Actions, Terms, WorkSteps } from './service-blocks';
 import Image from '@/app/components/MediaImage';
-import { catalogServicePrice } from '@/app/lib/catalog-format';
+import { catalogServicePrice, serviceImageAlt } from '@/app/lib/catalog-format';
 import JsonLd from '@/app/components/JsonLd';
 import { absoluteUrl } from '@/app/lib/site';
 import { IconArrowUpRight } from '@tabler/icons-react';
@@ -91,7 +91,9 @@ export default async function Page({ searchParams }: Props) {
               {g.description && <p>{g.description}</p>}
               {g.rows.map((s) => (
                 <Link key={s.id} className={styles.row} href={'/services/' + s.slug}>
-                  {s.imagePath && <Image src={s.imagePath} alt="" width={110} height={88} sizes="110px" />}
+                  {s.imagePath && (
+                    <Image src={s.imagePath} alt={serviceImageAlt(s)} width={110} height={88} sizes="110px" />
+                  )}
                   <div>
                     <h3>{s.name}</h3>
                     <p>{s.description}</p>

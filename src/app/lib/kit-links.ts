@@ -1,6 +1,10 @@
 import type { Kit } from './kits';
 import { kits } from './kits';
 
+const choice = 'kak-vybrat-videonablyudenie-dlya-doma-v-kuzbasse';
+const cloud = 'oblako-ili-videoregistrator-za-tri-goda';
+const local = 'videonablyudenie-bez-abonentskoy-platy';
+const winter = 'ulichnye-kamery-zimoy-v-sibiri';
 const home = 'gde-postavit-kamery-v-chastnom-dome';
 const cost = 'stoimost-videonablyudeniya-na-2-i-4-kamery';
 const mobile = 'videonablyudenie-na-dache-bez-interneta';
@@ -16,16 +20,24 @@ const power = 'podklyuchenie-setevogo-poe-kommutatora';
 
 type Links = { blog: string[]; projects: string[]; services: string[] };
 const links: Record<Kit['slug'] | 'catalog', Links> = {
-  catalog: { blog: [cost, mobile, home, archive], projects: [cameras, rack], services: [ip, router, power, recorder] },
-  '4g-lite': { blog: [mobile, home], projects: [cameras], services: [ip] },
-  byudzhetnyj: { blog: [cost, mobile], projects: [cameras], services: [ip, router] },
-  'dostupnaya-bezopasnost': { blog: [poe, home], projects: [cameras], services: [ip, power, cable] },
+  catalog: {
+    blog: [choice, cost, mobile, home, archive],
+    projects: [cameras, rack],
+    services: [ip, router, power, recorder],
+  },
+  '4g-lite': { blog: [mobile, local, home], projects: [cameras], services: [ip] },
+  byudzhetnyj: { blog: [cost, mobile, local], projects: [cameras], services: [ip, router] },
+  'dostupnaya-bezopasnost': { blog: [poe, home, winter], projects: [cameras], services: [ip, power, cable] },
   'gotovoe-reshenie': {
-    blog: [archive, 'priemka-videonablyudeniya'],
+    blog: [cloud, archive, 'priemka-videonablyudeniya'],
     projects: [rack],
     services: [recorder, power, router],
   },
-  'maksimum-detalej': { blog: [cost, archive, poe], projects: [cameras, rack], services: [ip, cable, recorder, power] },
+  'maksimum-detalej': {
+    blog: [cost, archive, poe, winter],
+    projects: [cameras, rack],
+    services: [ip, cable, recorder, power],
+  },
 };
 
 export type KitSource = keyof Links;

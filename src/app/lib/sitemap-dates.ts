@@ -12,10 +12,10 @@ import type { getSitemapContent } from './sitemap-content';
 const editorial = {
   faq: '2026-12-16T14:38:00Z',
   kits: '2026-12-16T14:38:00Z',
-  about: '2026-12-16T14:38:00Z',
+  about: '2026-12-16T15:52:00Z',
   audiences: '2026-12-16T14:38:00Z',
   contacts: '2026-12-12T11:06:43Z',
-  catalog: '2026-12-12T08:25:27Z',
+  catalog: '2026-12-16T15:52:00Z',
   directory: '2026-12-12T09:13:58Z',
 };
 
@@ -125,8 +125,17 @@ export function sectionDates({
     ['projects', projects],
   ] as const) {
     for (const item of items) {
-      if (matchingKits(kind, item.slug).length)
-        result.set('/' + kind + '/' + item.slug, latest(item.updatedAt, editorial.kits));
+      const linked = matchingKits(kind, item.slug).length > 0;
+      if (linked || kind === 'services') {
+        result.set(
+          '/' + kind + '/' + item.slug,
+          latest(
+            item.updatedAt,
+            linked ? editorial.kits : undefined,
+            kind === 'services' ? editorial.catalog : undefined,
+          ),
+        );
+      }
     }
   }
   for (const path of [

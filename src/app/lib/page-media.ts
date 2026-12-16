@@ -14,11 +14,11 @@ export const pageMedia: Record<string, { src: string; alt: string }> = {
   },
   '/services': {
     src: '/images/media-pack/page-services.webp',
-    alt: 'Видеокамера, кондиционер и электрический щит — три направления компании',
+    alt: 'Купольная камера на фасаде дома у освещённой входной дорожки',
   },
   '/projects': {
     src: '/images/media-pack/page-projects.webp',
-    alt: 'Чертёж размещения камер, оборудование и монтажный инструмент на рабочем столе',
+    alt: 'Камера под свесом крыши у входа в двухэтажный дом',
   },
   '/blog': {
     src: '/images/media-pack/page-blog.webp',
@@ -26,10 +26,10 @@ export const pageMedia: Record<string, { src: string; alt: string }> = {
   },
   '/about': {
     src: '/images/media-pack/page-about.webp',
-    alt: 'Специалист за работой с оборудованием',
+    alt: 'Монтажник подключает сетевые кабели в телекоммуникационном шкафу',
   },
   '/contacts': {
     src: '/images/media-pack/page-contacts.webp',
-    alt: 'Консультация специалиста на объекте',
+    alt: 'Монтажник обсуждает с хозяйкой дома установку камеры у входа',
   },
 };
