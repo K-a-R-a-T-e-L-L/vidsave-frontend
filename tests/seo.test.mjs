@@ -16,10 +16,26 @@ async function loadTypeScript(relativePath) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 }
 
-const [servicesModule, site] = await Promise.all([
+const [servicesModule, site, { parsePublicCopy }] = await Promise.all([
   loadTypeScript('src/app/lib/servicesList.ts'),
   loadTypeScript('src/app/lib/site.ts'),
+  loadTypeScript('src/app/lib/public-copy.ts'),
 ]);
+
+test('public copy keeps the city name unchanged across cases and preserves links and regional names', () => {
+  const stem = 'Кемеров';
+  const href = `/blog/${stem}а`;
+  const item = {
+    catalogIntro: `Из ${stem}а в Топки`,
+    seoTitle: `Цены в ${stem}е и Кемеровской области`,
+    body: { content: [{ text: `По ${stem}у, под ${stem}ом. Кемерово!`, attrs: { href } }] },
+  };
+  const copy = parsePublicCopy(JSON.stringify(item));
+  assert.equal(copy.catalogIntro, 'Из Кемерово в Топки');
+  assert.equal(copy.seoTitle, 'Цены в Кемерово и Кемеровской области');
+  assert.equal(copy.body.content[0].text, 'По Кемерово, под Кемерово. Кемерово!');
+  assert.equal(copy.body.content[0].attrs.href, href);
+});
 
 test('service records have unique IDs/slugs, descriptions, and matching local images', async () => {
   const services = servicesModule.servicesList;

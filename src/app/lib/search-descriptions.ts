@@ -236,7 +236,7 @@ export function serviceDescription(service: CatalogService) {
   const custom = service.seoDescription?.trim();
   if (custom) return custom;
   const price = catalogServicePrice(service).replace(/^Цена /, 'цена ');
-  const headline = service.name + ' в Кемерове — ' + price + (price.endsWith('.') ? ' ' : '. ');
+  const headline = service.name + ' в Кемерово — ' + price + (price.endsWith('.') ? ' ' : '. ');
   const copy =
     services.get(service.name) ||
     service.description.trim() ||

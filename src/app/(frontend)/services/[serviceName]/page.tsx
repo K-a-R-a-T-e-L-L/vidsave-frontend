@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = (await getPublishedServices()).find((item) => item.slug === serviceName);
   if (!service) notFound();
   return await siteMetadata(
-    service.seoTitle?.trim() || service.name + ' в Кемерове',
+    service.seoTitle?.trim() || service.name + ' в Кемерово',
     serviceDescription(service),
     '/services/' + service.slug,
     service.imagePath ? { url: service.imagePath, alt: serviceImageAlt(service) } : undefined,

@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import type { CatalogCategory, CatalogService } from './catalog-types';
+import { parsePublicCopy } from './public-copy';
 
 export class CatalogUnavailableError extends Error {
   constructor() {
@@ -29,7 +30,7 @@ async function readJson<T>(path: string): Promise<T> {
       headers: { accept: 'application/json' },
     });
     if (!response.ok) throw new CatalogUnavailableError();
-    return (await response.json()) as T;
+    return parsePublicCopy<T>(await response.text());
   } catch {
     throw new CatalogUnavailableError();
   }

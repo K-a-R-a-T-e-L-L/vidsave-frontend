@@ -27,7 +27,7 @@ export async function generateMetadata(props: Props) {
       kit.archive +
       '. Около ' +
       kitPrice(kit) +
-      ' с установкой в Кемерове и Кузбассе.',
+      ' с установкой в Кемерово и Кузбассе.',
     kitPath(kit),
     { url: kitImage(kit), alt: kit.name },
   );

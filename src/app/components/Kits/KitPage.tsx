@@ -156,7 +156,7 @@ function PackageIntro({ kit }: { kit: Kit }) {
             Сравнить <IconArrowsDiff size={18} />
           </Link>
         </div>
-        <p className={s.note}>Ориентировочная цена. Рассчитаем по адресу в Кемерове или Кузбассе.</p>
+        <p className={s.note}>Ориентировочная цена. Рассчитаем по адресу в Кемерово или Кузбассе.</p>
       </div>
     </div>
   );
@@ -281,7 +281,7 @@ export default async function KitPage({ kit }: { kit?: Kit }) {
               <span className={s.label}>Кемерово и Кузбасс</span>
               <h1>{title}</h1>
               <p>
-                В Кемерове и Кузбассе комплект с одной 4G-камерой стоит около {kitPrice(kits[0])}, с двумя уличными
+                В Кемерово и Кузбассе комплект с одной 4G-камерой стоит около {kitPrice(kits[0])}, с двумя уличными
                 камерами — от {kitPrice(kits[1])}, с четырьмя — около {kitPrice(kits[4])}. {costNote}
               </p>
             </div>

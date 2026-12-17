@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { CmsBootstrap, ContentItem, ContentList } from './cms-types';
+import { parsePublicCopy } from './public-copy';
 import { absoluteUrl, createPageMetadata } from './site';
 
 export class ContentUnavailable extends Error {
@@ -28,7 +29,7 @@ async function json<T>(path: string): Promise<T> {
   const response = await contentResponse(path);
   if (!response.ok) throw new ContentUnavailable();
   try {
-    return (await response.json()) as T;
+    return parsePublicCopy<T>(await response.text());
   } catch {
     throw new ContentUnavailable();
   }
@@ -45,7 +46,7 @@ export const getContentDetail = cache(async (kind: 'posts' | 'projects' | 'blog-
   const response = await contentResponse(`${kind}/${encodeURIComponent(slug)}`);
   if (response.status === 404) notFound();
   if (!response.ok) throw new ContentUnavailable();
-  return (await response.json()) as ContentItem;
+  return parsePublicCopy<ContentItem>(await response.text());
 });
 export async function siteMetadata(
   title: string,

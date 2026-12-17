@@ -1,6 +1,6 @@
 export const serviceCities = [
   { slug: 'topki', name: 'Топки', location: 'в Топках' },
-  { slug: 'kemerovo', name: 'Кемерово', location: 'в Кемерове' },
+  { slug: 'kemerovo', name: 'Кемерово', location: 'в Кемерово' },
   { slug: 'leninsk-kuznetskiy', name: 'Ленинск-Кузнецкий', location: 'в Ленинске-Кузнецком' },
   { slug: 'belovo', name: 'Белово', location: 'в Белове' },
   { slug: 'novokuznetsk', name: 'Новокузнецк', location: 'в Новокузнецке' },

@@ -7,9 +7,9 @@ import { DirectionLinks, WorkJourney, ServiceArea } from '@/app/components/Edito
 import { EditorialArt } from '@/app/components/EditorialMedia';
 
 const description =
-  'Официальный сайт «ВИДЕОХРАНИТЕЛЬ» — recsave.ru. Установка камер, кондиционеров и электромонтаж в Кемерове и Кузбассе. Адрес, телефоны и расчёт работ.';
+  'Официальный сайт «ВИДЕОХРАНИТЕЛЬ» — recsave.ru. Установка камер, кондиционеров и электромонтаж в Кемерово и Кузбассе. Адрес, телефоны и расчёт работ.';
 export async function generateMetadata() {
-  return cmsPageMetadata('about', 'О компании «ВИДЕОХРАНИТЕЛЬ» в Кемерове', description, '/about');
+  return cmsPageMetadata('about', 'О компании «ВИДЕОХРАНИТЕЛЬ» в Кемерово', description, '/about');
 }
 export default function Page() {
   return (
@@ -32,7 +32,7 @@ export default function Page() {
       />
       <PageSection
         title="Где мы работаем и как с нами связаться"
-        description="Работаем в Кемерове, выезжаем по Кемеровской области — Кузбассу. Назовите город или посёлок, чтобы согласовать срок и стоимость выезда. Для предварительного расчёта отправьте на почту или в мессенджер план помещения и фотографии объекта."
+        description="Работаем в Кемерово, выезжаем по Кемеровской области — Кузбассу. Назовите город или посёлок, чтобы согласовать срок и стоимость выезда. Для предварительного расчёта отправьте на почту или в мессенджер план помещения и фотографии объекта."
       >
         <CompanyContacts />
       </PageSection>

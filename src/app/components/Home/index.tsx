@@ -129,7 +129,7 @@ function Hero() {
             <em>и электромонтаж</em>
           </h1>
           <p className={intro.heroDescription}>
-            Монтаж для дома и бизнеса в Кемерове и по Кузбассу.
+            Монтаж для дома и бизнеса в Кемерово и по Кузбассу.
             {settings.workWarranty && (
               <>
                 <br className={intro.desktopBreak} /> {settings.workWarranty}

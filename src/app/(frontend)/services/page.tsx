@@ -12,7 +12,7 @@ import { IconArrowUpRight } from '@tabler/icons-react';
 import styles from './services.module.scss';
 const pageMetadata = createPageMetadata(
   'Услуги и цены в Кемерово',
-  'Цены на установку камер и кондиционеров, электромонтаж и обслуживание в Кемерове. Выберите услугу, проверьте состав работ и запросите смету по адресу.',
+  'Цены на установку камер и кондиционеров, электромонтаж и обслуживание в Кемерово. Выберите услугу, проверьте состав работ и запросите смету по адресу.',
   '/services',
 );
 type Props = { searchParams: Promise<{ category?: string | string[] }> };
@@ -20,7 +20,7 @@ export async function generateMetadata({ searchParams }: Props) {
   const [query, { settings }] = await Promise.all([searchParams, getCmsBootstrap()]);
   const metadata = await cmsPageMetadata(
     'services',
-    settings.catalogSeoTitle || 'Услуги и цены в Кемерове',
+    settings.catalogSeoTitle || 'Услуги и цены в Кемерово',
     settings.catalogSeoDescription?.trim() || String(pageMetadata.description),
     '/services',
   );
