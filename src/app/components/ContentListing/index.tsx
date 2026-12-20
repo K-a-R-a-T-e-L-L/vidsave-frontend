@@ -6,6 +6,8 @@ import ContentCard from '../ContentCard';
 import Link from 'next/link';
 import { PageSection, PublicPage, EmptyContentState } from '@/app/components/PublicPage';
 import { getContentList } from '@/app/lib/cms';
+import { readingGuides } from '@/app/lib/blog-guides';
+import { optionalList } from '../WorkGuide/reading';
 import styles from '@/app/components/PublicPage/styles.module.scss';
 
 export async function ContentListing({
@@ -24,10 +26,13 @@ export async function ContentListing({
   const query = new URLSearchParams({ page: String(page), limit: '12' });
   if (search) query.set('search', search);
   if (category) query.set('category', category);
-  const [result, categories] = await Promise.all([
+  const blogHome = kind === 'posts' && page === 1 && !search && !category;
+  const [result, categories, posts] = await Promise.all([
     getContentList(kind, query.toString()),
     kind === 'posts' ? getContentList('blog-categories', 'limit=50') : Promise.resolve(null),
+    blogHome ? optionalList('posts') : [],
   ]);
+  const guides = readingGuides(posts);
   if (page > 1 && page > Math.ceil(result.total / result.limit)) notFound();
   const path = kind === 'posts' ? '/blog' : '/projects';
   return (
@@ -87,6 +92,23 @@ export async function ContentListing({
             </ul>
           </nav>
         </>
+      )}
+      {result.total > 0 && guides.length > 0 && (
+        <nav className={styles.guides} aria-label="Подборки статей по задачам">
+          {guides.map((guide) => (
+            <section key={guide.category}>
+              <h2>{guide.task}</h2>
+              <ul>
+                {guide.articles.map((post) => (
+                  <li key={post.id}>
+                    <Link href={'/blog/' + post.slug}>{post.title}</Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href={guide.href}>{guide.price}&nbsp;→</Link>
+            </section>
+          ))}
+        </nav>
       )}
       {result.total === 0 ? (
         <EmptyContentState

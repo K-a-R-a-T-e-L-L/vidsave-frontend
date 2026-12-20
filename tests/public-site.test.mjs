@@ -632,6 +632,37 @@ test('a service can be pinned to the homepage without moving it in the catalog',
   }
 });
 
+test('blog guides use current published titles and link to matching prices', async () => {
+  const post = {
+    id: 'guide-test',
+    slug: 'gde-razmestit-videoregistrator',
+    title: 'Выбор места для регистратора',
+    status: 'published',
+    publishedAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    categories: [{ id: 'video', slug: 'videonablyudenie', title: 'Видеонаблюдение' }],
+  };
+  publicContent.posts.push(post);
+  try {
+    const guides = 'aria-label="Подборки статей по задачам"';
+    const blog = await page('/blog');
+    assert.ok(blog.includes(guides));
+    const navigation = blog.split(guides)[1].split('</nav>')[0];
+    assert.ok(navigation.includes(post.title));
+    assert.ok(navigation.includes('href="/blog/' + post.slug + '"'));
+    assert.ok(navigation.includes('href="/videonablyudenie#pricing"'));
+    assert.ok(!navigation.includes('/elektromontazh#cost'));
+    const article = await page('/blog/' + post.slug);
+    assert.ok(article.includes('aria-label="Цены по теме статьи"'));
+    assert.ok(article.includes('href="/videonablyudenie#pricing"'));
+    assert.ok(!(await page('/blog?search=registrator')).includes(guides));
+    post.status = 'archived';
+    assert.ok(!(await page('/blog')).includes(guides));
+  } finally {
+    publicContent.posts.splice(publicContent.posts.indexOf(post), 1);
+  }
+});
+
 test('RSS includes published posts and escapes titles', async () => {
   const item = {
     id: 'rss-test',

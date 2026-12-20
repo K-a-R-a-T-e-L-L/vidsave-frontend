@@ -1,4 +1,5 @@
 import { editorialDescription } from '@/app/lib/search-descriptions';
+import { articlePrices } from '@/app/lib/blog-guides';
 import { siteMetadata } from '@/app/lib/cms';
 import Image from '@/app/components/MediaImage';
 import Link from 'next/link';
@@ -45,6 +46,7 @@ export default async function Page({ params }: Props) {
   const related = [...new Map(groups.flatMap((group) => group.items).map((post) => [post.id, post])).values()]
     .filter((post) => post.id !== item.id)
     .slice(0, 3);
+  const prices = articlePrices(item);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -110,6 +112,15 @@ export default async function Page({ params }: Props) {
         </p>
       )}
       {item.body && <RichContent document={item.body} />}
+      {prices.length > 0 && (
+        <nav className={styles.categories} aria-label="Цены по теме статьи">
+          {prices.map(({ href, price }) => (
+            <Link key={href} href={href}>
+              {price}&nbsp;→
+            </Link>
+          ))}
+        </nav>
+      )}
       <RelatedKits kind="blog" slug={item.slug} />
       <nav aria-label="Категории статьи" className={styles.categories}>
         {item.categories?.map((category) => (

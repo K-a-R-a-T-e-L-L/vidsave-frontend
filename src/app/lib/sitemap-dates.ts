@@ -1,4 +1,5 @@
 import { selectReading } from '@/app/components/WorkGuide/reading';
+import { articlePrices, readingGuides } from './blog-guides';
 import { servicesForDirection } from './catalog-format';
 import { homeOrder } from './home-order';
 import { kits, kitPath, kitsPath } from './kits';
@@ -10,6 +11,7 @@ import type { getSitemapContent } from './sitemap-content';
 // Editorial releases for source-managed copy. Advance only when that copy changes,
 // never on request, build, deployment or a purely visual change.
 const editorial = {
+  blogGuides: '2026-12-20T08:03:00Z',
   faq: '2026-12-16T14:38:00Z',
   kits: '2026-12-16T14:38:00Z',
   about: '2026-12-16T15:52:00Z',
@@ -60,7 +62,7 @@ export function sectionDates({
     ['/contacts', latest(editorial.contacts, contact)],
     ['/about', latest(editorial.about, contact)],
     ['/services', latest(editorial.catalog, changed(services), dates.catalog ?? dates.initial, work)],
-    ['/blog', blog],
+    ['/blog', latest(blog, readingGuides(posts).length ? editorial.blogGuides : undefined)],
     ['/projects', portfolio],
     ['/sitemap', latest(editorial.directory, blog, portfolio, changed(services))],
   ]);
@@ -136,6 +138,12 @@ export function sectionDates({
           ),
         );
       }
+    }
+  }
+  for (const post of posts) {
+    if (articlePrices(post).length) {
+      const path = '/blog/' + post.slug;
+      result.set(path, latest(result.get(path), post.updatedAt, editorial.blogGuides));
     }
   }
   for (const path of [

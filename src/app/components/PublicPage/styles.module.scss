@@ -317,6 +317,43 @@
 .empty h2 {
   margin-top: 18px;
 }
+.guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
+  margin-block: 36px;
+}
+.guides section {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--site-accent);
+  padding-top: 16px;
+}
+.guides h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.guides ul {
+  flex: 1;
+  padding: 0;
+  list-style: none;
+  margin: 12px 0;
+}
+.guides a {
+  display: block;
+  padding-block: 8px;
+  line-height: 1.45;
+}
+.guides section > a {
+  color: var(--site-accent);
+  font-weight: 700;
+}
+.guides a:hover,
+.guides a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .filters {
   display: flex;
   flex-wrap: wrap;
