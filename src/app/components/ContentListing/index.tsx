@@ -8,6 +8,7 @@ import { PageSection, PublicPage, EmptyContentState } from '@/app/components/Pub
 import { getContentList } from '@/app/lib/cms';
 import { readingGuides } from '@/app/lib/blog-guides';
 import { optionalList } from '../WorkGuide/reading';
+import guideStyles from './guides.module.scss';
 import styles from '@/app/components/PublicPage/styles.module.scss';
 
 export async function ContentListing({
@@ -94,7 +95,7 @@ export async function ContentListing({
         </>
       )}
       {result.total > 0 && guides.length > 0 && (
-        <nav className={styles.guides} aria-label="Подборки статей по задачам">
+        <nav className={guideStyles.guides} aria-label="Подборки статей по задачам">
           {guides.map((guide) => (
             <section key={guide.category}>
               <h2>{guide.task}</h2>
