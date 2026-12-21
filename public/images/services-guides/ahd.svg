@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 452" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="glass" x2=".7" y2="1"><stop offset="0" stop-color="#195d9f"/><stop offset="1" stop-color="#99e7ff"/></linearGradient><linearGradient id="lens" x2=".7" y2="1"><stop offset="0" stop-color="#73effd"/><stop offset="0.5" stop-color="#1465bf"/><stop offset="1" stop-color="#081a3e"/></linearGradient></defs>
+<path d="M42 377l96 -65h546l-96 65Z" fill="#34567538"/>
+<g transform="translate(292 88) scale(1.08) rotate(0)"><path d="M137 160l10 -6.6h40l-10 6.6Z" fill="#a9c5da"/>
+<path d="M177 160l10 -6.6v52l-10 6.6Z" fill="#193754"/>
+<rect x="137" y="160" width="40" height="52" rx="1" fill="#557a9b" />
+<path d="M91 211l24 -15.8h127l-24 15.8Z" fill="#557a9b"/>
+<path d="M218 211l24 -15.8v7l-24 15.8Z" fill="#0d2540"/>
+<rect x="91" y="211" width="127" height="7" rx="1" fill="#193754" />
+<path d="M0 0l11 -7.3h310l-11 7.3Z" fill="#557a9b"/>
+<path d="M310 0l11 -7.3v183l-11 7.3Z" fill="#0d2540"/>
+<rect x="0" y="0" width="310" height="183" rx="1" fill="#193754" />
+<rect x="9" y="9" width="292" height="159" rx="4" fill="#0d2540" />
+<circle cx="155" cy="175" r="3" fill="#42edc6"/>
+<g transform="translate(20 16) scale(2.06) rotate(0)"><rect x="0" y="0" width="130" height="67" rx="3" fill="url(#glass)" />
+<path d="M0 67V37L36 16L73 37V67" fill="#f5fbff"/>
+<rect x="15" y="37" width="22" height="30" rx="0" fill="#557a9b" />
+<rect x="44" y="37" width="18" height="16" rx="0" fill="#308cdb" />
+<rect x="76" y="44" width="43" height="16" rx="4" fill="#193754" />
+<path d="M79 45l8 -13h22l7 13" fill="#193754"/>
+<circle cx="86" cy="60" r="6" fill="#0d2540"/>
+<circle cx="110" cy="60" r="6" fill="#0d2540"/>
+<text x="5" y="13" fill="#42edc6" font-family="Arial,sans-serif" font-weight="bold" font-size="11">●</text></g></g><path d="M152 190v112q0 26 26 26h72" stroke="#193754" stroke-width="11" />
+<path d="M152 190v112q0 26 26 26h72" stroke="#ffb568" stroke-width="6" />
+<path d="M206 180v80h125v59" stroke="#193754" stroke-width="11" />
+<path d="M206 180v80h125v59" stroke="#73d7ff" stroke-width="6" />
+<g transform="translate(68 141) scale(1.24) rotate(0)"><path d="M72 73l12 -7.9h42l-12 7.9Z" fill="#a9c5da"/>
+<path d="M114 73l12 -7.9v24l-12 7.9Z" fill="#193754"/>
+<rect x="72" y="73" width="42" height="24" rx="1" fill="#557a9b" />
+<path d="M92 76V51" stroke="#557a9b" stroke-width="14" />
+<path d="M0 0l54 -35.6h83l-54 35.6Z" fill="#f5fbff"/>
+<path d="M83 0l54 -35.6v60l-54 35.6Z" fill="#82a3bf"/>
+<rect x="0" y="0" width="83" height="60" rx="1" fill="#d8e9f4" />
+<rect x="3" y="3" width="77" height="54" rx="9" fill="#193754" />
+<circle cx="40" cy="30" r="25" fill="#0d2540"/>
+<circle cx="40" cy="30" r="18" fill="#557a9b"/>
+<circle cx="40" cy="30" r="13" fill="url(#lens)"/>
+<circle cx="35" cy="24" r="4" fill="#f5fbff"/>
+<circle cx="70" cy="14" r="4" fill="#42edc6"/>
+<path d="M-5 -5l57 -37.6h92l-57 37.6Z" fill="#f5fbff"/>
+<path d="M87 -5l57 -37.6v7l-57 37.6Z" fill="#557a9b"/>
+<rect x="-5" y="-5" width="92" height="7" rx="1" fill="#a9c5da" />
+<path d="M105 5v21" stroke="#557a9b" stroke-width="3" />
+<path d="M113 0v21" stroke="#557a9b" stroke-width="3" />
+<path d="M121 -5v21" stroke="#557a9b" stroke-width="3" />
+</g><path d="M240 328l45 -29.7h256l-45 29.7Z" fill="#557a9b"/>
+<path d="M496 328l45 -29.7v50l-45 29.7Z" fill="#0d2540"/>
+<rect x="240" y="328" width="256" height="50" rx="1" fill="#193754" />
+<circle cx="268" cy="352" r="12" fill="#a9c5da"/>
+<circle cx="268" cy="352" r="8" fill="#0d2540"/>
+<circle cx="268" cy="352" r="3" fill="#ffb568"/>
+<circle cx="302" cy="352" r="12" fill="#a9c5da"/>
+<circle cx="302" cy="352" r="8" fill="#0d2540"/>
+<circle cx="302" cy="352" r="3" fill="#ffb568"/>
+<circle cx="336" cy="352" r="12" fill="#a9c5da"/>
+<circle cx="336" cy="352" r="8" fill="#0d2540"/>
+<circle cx="336" cy="352" r="3" fill="#ffb568"/>
+<circle cx="370" cy="352" r="12" fill="#a9c5da"/>
+<circle cx="370" cy="352" r="8" fill="#0d2540"/>
+<circle cx="370" cy="352" r="3" fill="#ffb568"/>
+<text x="416" y="360" fill="#f5fbff" font-family="Arial,sans-serif" font-weight="bold" font-size="20">DVR</text><path d="M110 64L134 115" stroke="#193754" stroke-width="5" />
+<path d="M110 64L134 115" stroke="#f5fbff" stroke-width="2" />
+<circle cx="134" cy="115" r="6" fill="#193754"/>
+<circle cx="134" cy="115" r="3" fill="#f5fbff"/>
+<path d="M96 294L152 290" stroke="#193754" stroke-width="5" />
+<path d="M96 294L152 290" stroke="#f5fbff" stroke-width="2" />
+<circle cx="152" cy="290" r="6" fill="#193754"/>
+<circle cx="152" cy="290" r="3" fill="#f5fbff"/>
+<path d="M352 413L356 370" stroke="#193754" stroke-width="5" />
+<path d="M352 413L356 370" stroke="#f5fbff" stroke-width="2" />
+<circle cx="356" cy="370" r="6" fill="#193754"/>
+<circle cx="356" cy="370" r="3" fill="#f5fbff"/>
+<path d="M638 118L581 158" stroke="#193754" stroke-width="5" />
+<path d="M638 118L581 158" stroke="#f5fbff" stroke-width="2" />
+<circle cx="581" cy="158" r="6" fill="#193754"/>
+<circle cx="581" cy="158" r="3" fill="#f5fbff"/>
+</svg>

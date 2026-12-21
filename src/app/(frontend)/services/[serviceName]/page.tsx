@@ -1,10 +1,12 @@
 import { serviceDescription } from '@/app/lib/search-descriptions';
-import { serviceGuide } from '@/app/lib/service-guides';
+
 import GuidePanel from '../GuidePanel';
+import { ServiceDiagram, ServiceSteps, ServiceQuestions } from '../ServiceIllustration';
+
 import Link from 'next/link';
 import { siteMetadata, getCmsBootstrap } from '@/app/lib/cms';
 import { Actions, WorkSteps, Terms } from '../service-blocks';
-import FaqSchema from '@/app/components/FaqSchema';
+
 import { IconCheck } from '@tabler/icons-react';
 import RelatedKits from '@/app/components/Kits/RelatedKits';
 import { ReadingLinks } from '@/app/components/WorkGuide';
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = (await getPublishedServices()).find((item) => item.slug === serviceName);
   if (!service) notFound();
   return await siteMetadata(
-    service.seoTitle?.trim() || (serviceGuide(service)?.title ?? service.name) + ' в Кемерово',
+    service.seoTitle?.trim() || (service.pageContent?.presentation?.heading.trim() || service.name) + ' в Кемерово',
     serviceDescription(service),
     '/services/' + service.slug,
     service.imagePath ? { url: service.imagePath, alt: serviceImageAlt(service) } : undefined,
@@ -38,10 +40,25 @@ export default async function Page({ params }: Props) {
   const [{ settings }, reading] = await Promise.all([getCmsBootstrap(), getReading()]);
   const resources = reading([service]);
   const content = service.pageContent;
-  const guide = serviceGuide(service);
-  const introduction = guide?.intro ?? service.description;
-  const faq = content?.faq.map((row) => ({ question: row.title, answer: row.text })) ?? [];
+  const presentation = content?.presentation;
+  const guide = presentation?.guide;
+  const details = service.details;
+  const ctaText = content?.ctaText.trim();
+  const hasTariffs = !!service.tariffs?.length;
+  const guidePanel = guide && (
+    <GuidePanel
+      guide={guide}
+      service={service}
+      showLink={
+        services.some((s) => '/services/' + s.slug === guide.linkPath) ||
+        resources.articles.some((post) => '/blog/' + post.slug === guide.linkPath)
+      }
+    />
+  );
+  const introduction = presentation?.intro.trim() || service.description;
+  const faq = content?.faq ?? [];
   const scope = content?.scope.split('\n').filter((line) => line.trim()) ?? [];
+  const separateDetails = presentation && scope.length > 0 && !hasTariffs && !guide;
   const related = (content?.relatedIds ?? []).flatMap(
     (id) => services.find((s) => s.id === id && id !== service.id) ?? [],
   );
@@ -109,7 +126,7 @@ export default async function Page({ params }: Props) {
             <Link className={styles.kicker} href={'/services?category=' + encodeURIComponent(service.category.slug)}>
               {service.category.name}
             </Link>
-            <h1>{guide?.title ?? service.name}</h1>
+            <h1>{presentation?.heading.trim() || service.name}</h1>
             <p>{introduction}</p>
             <strong className={styles.price}>{catalogServicePrice(service)}</strong>
             {actions}
@@ -133,23 +150,14 @@ export default async function Page({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
       <Terms settings={settings} />
-      {guide && (
-        <GuidePanel
-          guide={guide}
-          service={service}
-          showLink={
-            services.some((s) => '/services/' + s.slug === guide.link[0]) ||
-            resources.articles.some((post) => '/blog/' + post.slug === guide.link[0])
-          }
-        />
-      )}
-      {(scope.length > 0 || service.details?.trim() || !!service.tariffs?.length) && (
+      {presentation?.diagram && <ServiceDiagram content={presentation.diagram} />}
+      {(scope.length > 0 || details?.trim() || hasTariffs || guide) && (
         <section className={styles.split} aria-label="Состав и стоимость услуги">
-          {(scope.length > 0 || service.details?.trim()) && (
+          {(scope.length > 0 || details?.trim()) && (
             <div>
               {!!scope.length && (
                 <>
-                  <h2>{guide?.scope ?? 'Состав работ'}</h2>
+                  <h2>{presentation?.scopeTitle.trim() || 'Состав работ'}</h2>
                   <ul className={styles.scope}>
                     {scope.map((line, i) => (
                       <li key={i}>
@@ -160,19 +168,25 @@ export default async function Page({ params }: Props) {
                   </ul>
                 </>
               )}
-              {service.details?.trim() && (
+              {!separateDetails && details?.trim() && (
                 <>
-                  <h2>{guide?.details ?? 'Что учесть при расчёте'}</h2>
-                  <p>{service.details}</p>
+                  <h2>{presentation?.detailsTitle.trim() || 'Что учесть при расчёте'}</h2>
+                  <p>{details}</p>
                 </>
               )}
             </div>
           )}
-          {!!service.tariffs?.length && (
+          {separateDetails && details?.trim() && (
+            <div>
+              <h2>{presentation?.detailsTitle.trim() || 'Что влияет на стоимость'}</h2>
+              <p>{details}</p>
+            </div>
+          )}
+          {hasTariffs && (
             <section className={styles.prices} aria-label="Тарифы">
               <h2>Стоимость работ</h2>
               <dl>
-                {service.tariffs.map((row, i) => (
+                {service.tariffs?.map((row, i) => (
                   <div key={i}>
                     <dt>{row.label}</dt>
                     <dd>
@@ -185,8 +199,10 @@ export default async function Page({ params }: Props) {
                   </div>
                 ))}
               </dl>
+              {guidePanel}
             </section>
           )}
+          {!hasTariffs && guidePanel}
         </section>
       )}
       {content?.sections.map((block, i) => (
@@ -195,26 +211,13 @@ export default async function Page({ params }: Props) {
           <p>{block.text}</p>
         </section>
       ))}
-      <WorkSteps steps={steps} />
+      {presentation?.stages.length ? <ServiceSteps content={presentation} /> : <WorkSteps steps={steps} />}
       <RelatedKits kind="services" slug={service.slug} />
-      {!!faq.length && (
-        <section className={styles.questions}>
-          <h2>Вопросы и ответы</h2>
-          <FaqSchema items={faq} />
-          <div>
-            {faq.map((row, i) => (
-              <details key={i} open={i === 0}>
-                <summary>{row.question}</summary>
-                <p>{row.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+      {!!faq.length && <ServiceQuestions title={presentation?.faqTitle} items={faq} />}
       <aside className={styles.band}>
         <div>
-          <h2>{guide?.action ?? 'Нужен расчёт по объекту?'}</h2>
-          {content?.ctaText.trim() && <p>{content.ctaText}</p>}
+          <h2>{presentation?.action.trim() || 'Нужен расчёт по объекту?'}</h2>
+          {ctaText && <p>{ctaText}</p>}
         </div>
         {actions}
       </aside>

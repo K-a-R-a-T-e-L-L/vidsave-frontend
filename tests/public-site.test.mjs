@@ -27,13 +27,76 @@ const routes = [
   '/sitemap',
 ];
 const indexable = routes.filter((route) => !['/projects', '/blog'].includes(route));
+const keys = [
+  'ahd',
+  'rack',
+  'ip',
+  'airflow',
+  'split',
+  'outlets',
+  'groove',
+  'pipes',
+  'nvr',
+  'dvr',
+  'studio',
+  'two-rooms',
+  'three-rooms',
+  'four-rooms',
+  'panel',
+  'test',
+  'trench',
+  'span',
+  'conduit',
+  'utp',
+  'router',
+  'hdd',
+  'poe',
+];
+function editorView(key) {
+  return {
+    heading: '',
+    intro: '',
+    snippet: '',
+    scopeTitle: '',
+    detailsTitle: '',
+    action: '',
+    stepsTitle: 'Этапы работы',
+    faqTitle: 'Вопросы клиента',
+    diagram: {
+      key,
+      title: 'Точки на схеме',
+      hint: 'Выберите точку',
+      points: Array.from({ length: 4 }, (_, j) => ({
+        label: 'Зона ' + j,
+        title: 'Ракурс ' + j,
+        text: 'Пояснение ' + j,
+      })),
+    },
+    stages: Array.from({ length: 4 }, (_, j) => ({ title: 'Этап ' + j, text: 'Описание ' + j })),
+    guide:
+      key === 'ip'
+        ? {
+            formula: 'height',
+            heading: 'Две камеры',
+            note: 'Монтаж',
+            caption: 'По каталогу',
+            linkPath: '/blog/gde-postavit-kamery-v-chastnom-dome',
+            linkLabel: 'Места для камер',
+          }
+        : null,
+  };
+}
 const published = fixture.services.map((service, i) => ({
   ...service,
   updatedAt: '2026-10-01T09:00:00.000Z',
   status: 'published',
   pageContent: {
     sections: [{ title: 'Об услуге ' + i, text: 'Пояснение из редактора' }],
-    faq: [{ title: 'Что входит в услугу ' + i + '?', text: 'Ответ из редактора' }],
+    presentation: editorView(keys[i]),
+    faq: Array.from({ length: keys[i] === 'ip' ? 6 : 5 }, (_, j) => ({
+      title: 'Что входит в услугу ' + i + ' пункт ' + j + '?',
+      text: 'Ответ из редактора',
+    })),
     scope: 'Осмотр\nРасчёт стоимости',
     steps: 'Заявка\nМонтаж',
     ctaLabel: 'Уточнить цену',
@@ -1925,6 +1988,77 @@ test(
     }
   },
 );
+
+test('service copy, diagram and FAQ come from the API, including edits and removal', async () => {
+  const camera = published.find((item) => item.slug === 'ustanovka-ip-kamer');
+  const previous = camera.pageContent;
+  try {
+    camera.pageContent = structuredClone(previous);
+    const view = camera.pageContent.presentation;
+    view.heading = 'Монтаж у ворот';
+    view.diagram.points[1].text = 'Пояснение с сервера';
+    view.stages[0].title = 'Этап из базы';
+    camera.pageContent.faq[0].text = 'Новый ответ';
+    const html = await page('/services/' + camera.slug);
+    const main = html.split('</main>')[0];
+    for (const text of [
+      'Пояснение из редактора',
+      '<h1>Монтаж у ворот</h1>',
+      'Пояснение с сервера',
+      'Этап из базы',
+      'Новый ответ',
+    ])
+      assert.ok(main.includes(text), text);
+    assert.equal((main.match(/name="camera-zone"/g) ?? []).length, 4);
+    for (let i = 0; i < 4; i++) {
+      assert.ok(main.includes('for="zone-' + i + '"'));
+      assert.ok(main.includes('id="zone-info-' + i + '"'));
+    }
+    const faq = jsonLd(html).filter((entry) => entry['@type'] === 'FAQPage');
+    assert.equal(faq.length, 1);
+    const rendered = [...main.matchAll(/<summary>([^<]+)<\/summary><p>([^<]+)<\/p>/g)].map((match) => match.slice(1));
+    assert.equal(rendered.length, 6);
+    assert.deepEqual(
+      rendered,
+      faq[0].mainEntity.map((item) => [item.name, item.acceptedAnswer.text]),
+    );
+    view.diagram.key = 'rack';
+    assert.ok((await page('/services/' + camera.slug)).includes('services-guides/rack.svg'));
+    view.diagram = null;
+    view.stages = [];
+    camera.pageContent.faq = [];
+    const cleared = await page('/services/' + camera.slug);
+    assert.doesNotMatch(cleared, /camera-zone-title|Этап из базы|FAQPage/);
+  } finally {
+    camera.pageContent = previous;
+  }
+});
+
+test('each published service has its own interactive illustration, four steps and distinct FAQ', async () => {
+  const pictures = new Set();
+  const questions = new Set();
+  for (const service of published) {
+    const main = (await page('/services/' + service.slug)).split('</main>')[0];
+    const art = main
+      .match(/(\/images\/(?:services-guides\/)?[a-z0-9-]+\.svg)/g)
+      ?.find((path) => path.includes('/services-guides/') || path.endsWith('ip-camera-zones.svg'));
+    assert.ok(art, service.slug);
+    assert.ok(!pictures.has(art), art);
+    pictures.add(art);
+    const svg = await readFile('public' + art, 'utf8');
+    assert.ok(svg.includes('viewBox="0 0 720 452"'), art);
+    assert.equal((main.match(/data-pin="/g) ?? []).length, 4);
+    const steps = main.split('aria-labelledby="camera-steps"')[1]?.split('</section>')[0];
+    assert.equal(steps?.match(/<li>/g)?.length, 4, service.slug);
+    const faq = jsonLd(main).find((item) => item['@type'] === 'FAQPage');
+    assert.ok(faq?.mainEntity.length >= 5, service.slug);
+    for (const { name, acceptedAnswer } of faq.mainEntity) {
+      assert.ok(!questions.has(name), name);
+      questions.add(name);
+      assert.ok(main.includes('<summary>' + name + '</summary><p>' + acceptedAnswer.text + '</p>'), name);
+    }
+  }
+});
 
 test('Business feed publishes exact, current tariffs and keeps the original feed independent', async () => {
   const camera = published.find((item) => item.slug === 'ustanovka-ip-kamer');

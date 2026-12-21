@@ -432,7 +432,10 @@ export function CmsEditor({ resource, id }: { resource: Resource; id?: string })
               {resource === 'services' ? (
                 <>
                   <option value="editor-price">Стоимость</option>
-                  <option value="editor-scope">Состав и этапы</option>
+                  <option value="editor-scope">Страница услуги</option>
+                  <option value="editor-diagram">Инфографика</option>
+                  <option value="editor-guide">Пояснение к стоимости</option>
+                  <option value="editor-stages">Этапы работы</option>
                   <option value="editor-text">Текстовые блоки</option>
                   <option value="editor-faq">Вопросы и ответы</option>
                   <option value="editor-links">Связанные материалы</option>

@@ -1,5 +1,5 @@
 import { selectReading } from '@/app/components/WorkGuide/reading';
-import { guideDate } from './service-guides';
+
 import { articlePrices, readingGuides } from './blog-guides';
 import { servicesForDirection } from './catalog-format';
 import { homeOrder } from './home-order';
@@ -136,7 +136,6 @@ export function sectionDates({
             item.updatedAt,
             linked ? editorial.kits : undefined,
             kind === 'services' ? editorial.catalog : undefined,
-            kind === 'services' ? guideDate(item.slug) : undefined,
           ),
         );
       }

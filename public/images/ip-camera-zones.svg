@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 452" fill="none">
+  <defs>
+    <linearGradient id="lawn" x2=".8" y2="1">
+      <stop stop-color="#86c7ac"/><stop offset="1" stop-color="#51b695"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#214468"/><stop offset="1" stop-color="#78b8cf"/>
+    </linearGradient>
+    <linearGradient id="roof" x2=".2" y2="1">
+      <stop stop-color="#577497"/><stop offset="1" stop-color="#2a4667"/>
+    </linearGradient>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#bacbdd"/><stop offset=".35" stop-color="#edf5fb"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <pattern id="wood" width="6" height="8" patternUnits="userSpaceOnUse">
+      <rect width="6" height="8" fill="#c58559"/><path stroke="#905a3f" d="M1 0v8"/>
+    </pattern>
+    <pattern id="slate" width="21" height="100" patternUnits="userSpaceOnUse">
+      <path d="M1 0v100" stroke="#1b3655" stroke-width="2"/><path d="M3 0v100" stroke="#7894aa"/>
+    </pattern>
+    <pattern id="pavers" width="21" height="24" patternUnits="userSpaceOnUse">
+      <rect width="21" height="24" fill="#d2dfeb"/><path d="M0 0h21M0 12h21M0 0v12M11 12v12" stroke="#bbccdc" stroke-width="1"/>
+    </pattern>
+    <g id="tree">
+      <ellipse cx="9" cy="0" rx="26" ry="10" fill="#104761" fill-opacity=".2"/>
+      <path d="M0 0v-30" stroke="#434458" stroke-width="6"/>
+      <path d="M0-76L24-17L0-10L-24-17Z" fill="#218573"/>
+      <path d="M0-76L24-17L0-10Z" fill="#155c60"/>
+      <path d="M0-87L20-34L0-27L-20-34Z" fill="#39a481"/>
+      <path d="M0-87L20-34L0-27Z" fill="#1a786c"/>
+      <path d="M0-98L15-52L0-46L-15-52Z" fill="#65c7a0"/>
+      <path d="M0-98L15-52L0-46Z" fill="#279781"/>
+    </g>
+    <g id="bush">
+      <ellipse cy="1" cx="4" rx="16" ry="6" fill="#0c4c57" opacity=".22"/>
+      <circle cy="-9" r="13" fill="#29876e"/>
+      <circle cx="-3" cy="-13" r="10" fill="#69bf8c"/>
+    </g>
+    <g id="window">
+      <rect width="49" height="39" fill="#152d48"/><path d="M3 3h43v33H3Z" fill="url(#glass)"/>
+      <path d="M3 29L25 3h12L9 36H3ZM35 36L46 21V9L26 36Z" fill="#d7f2ff" opacity=".23"/>
+      <path d="M25 2v36" stroke="#263b54" stroke-width="3"/><path d="M0 40h49" stroke="#8ba4b8" stroke-width="2"/>
+    </g>
+    <g id="wheel">
+      <ellipse rx="9" ry="11" fill="#101e36"/><ellipse rx="5.4" ry="7" fill="#c7d8e9"/><ellipse rx="3" ry="4" fill="#526b80"/>
+    </g>
+    <g id="camera">
+      <path d="M0 2v6h-8" stroke="#163254" stroke-width="5"/>
+      <path d="M-19 4l16-9 10 5-15 10z" fill="#fff"/><path d="M7 0v8l-15 10v-8z" fill="#b9d1e5"/>
+      <path d="M-19 4l11 6v8l-11-6z" fill="#24426a" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="-13.5" cy="11" r="2.8" fill="#0be4dd"/>
+    </g>
+  </defs>
+
+  <!-- Ground plane. Each unit projects to a 1 by 0.51 diagonal. -->
+  <path d="M32 248L360 81L688 248L360 418Z" fill="#0b2340" opacity=".15" transform="translate(0 13)"/>
+  <path d="M40 243L360 406L680 243V258L360 422L40 258Z" fill="#295676"/>
+  <path d="M40 243L360 406V422L40 258Z" fill="#64869c"/>
+  <g transform="matrix(1 .51 -1 .51 360 80)">
+    <path d="M0 0H320V320H0Z" fill="url(#lawn)" stroke="#a9dbc9" stroke-width="2"/>
+    <path d="M230 53H312V320H230Z" fill="url(#pavers)"/>
+    <path d="M224 53H231V320H224Z" fill="#f3f6fa"/>
+    <path d="M126 196H183V320H126Z" fill="#70ab9f"/>
+    <path d="M127 201H182M127 222H182M127 243H182M127 264H182M127 285H182M127 306H182" stroke="#e1ebee" stroke-width="16"/>
+    <path d="M14 78H273V178L227 206H36Z" fill="#143850" opacity=".2"/>
+    <path d="M53 196H225V215H53Z" fill="#263e55" opacity=".18"/>
+    <path d="M60 252H106M60 267H106M60 282H106" stroke="#9cd7b5" stroke-width="8"/>
+    <path d="M7 0V320M0 7H320" stroke="#395974" stroke-width="9"/>
+  </g>
+  <g stroke="#3b5f7c" stroke-width="7">
+    <path d="M42 221L360 59L678 221M42 232L360 70L678 232"/>
+    <path d="M44 216v27m52-54v27m52-54v27m52-53v27m53-54v27m54-54v27m53-54v27m54 0v27m53 0v27m53 0v27m52-1v27m52 0v27m52 0v27"/>
+  </g>
+  <path d="M42 217L360 55L678 217" stroke="#a9c5d5" stroke-width="2.5"/>
+  <use href="#tree" transform="translate(190 177) scale(.92)"/>
+  <use href="#tree" transform="translate(154 194) scale(1.16)"/>
+  <use href="#tree" transform="translate(118 218) scale(.76)"/>
+  <use href="#bush" x="85" y="235"/><use href="#bush" x="103" y="244"/>
+  <use href="#tree" transform="translate(528 191) scale(1.15)"/>
+  <use href="#tree" transform="translate(557 206) scale(.75)"/>
+  <use href="#bush" x="592" y="218"/><use href="#bush" x="615" y="228"/>
+
+  <!-- House, glazed gable and pitched roof -->
+  <g transform="matrix(1 .51 0 1 212 208.5)">
+    <path d="M0 0H174V-106H0Z" fill="url(#wall)"/>
+    <path d="M0 0H174V-5H0Z" fill="#7893ac"/>
+    <path d="M74 -5V-105H143V-5Z" fill="url(#wood)"/>
+    <use href="#window" x="14" y="-50"/>
+    <use href="#window" x="14" y="-99"/>
+    <use href="#window" x="84" y="-99"/>
+    <rect x="92" y="-52" width="31" height="48" fill="#213956"/>
+    <rect x="95" y="-49" width="18" height="43" fill="#516b84"/>
+    <path d="M116-48h4v41h-4Z" fill="#ffe4a9"/>
+    <path d="M109-33v14" stroke="#fff" stroke-width="2"/>
+    <path d="M78-40h6m47 0h6" stroke="#ffe5ad" stroke-width="8"/>
+    <path d="M0-106h174v9H0Z" fill="#193853" opacity=".3"/>
+  </g>
+  <g transform="matrix(1 -.51 0 1 386 297.3)">
+    <path d="M0 0H138V-106L69-146L0-106Z" fill="#aec6da"/>
+    <path d="M0-106L69-146L138-106V-99L69-134L0-99Z" fill="#6584a1"/>
+    <path d="M0 0h138v-6H0Z" fill="#617c99"/>
+    <use href="#window" x="14" y="-53"/>
+    <use href="#window" x="76" y="-53"/>
+    <path d="M15-68V-96L69-124L123-96V-68Z" fill="url(#glass)" stroke="#213f5d" stroke-width="4"/>
+    <path d="M44-111V-68M69-124V-68M95-111V-68" stroke="#213f5d" stroke-width="4"/>
+    <path d="M4-3h130" stroke="#7998b6" stroke-width="5"/>
+  </g>
+  <path d="M196 101L277 23L463 118L545 114L542 123L463 126L382 205L196 111Z" fill="#1b3450"/>
+  <path d="M277 23L360 21L545 114L463 118Z" fill="#7793ad"/>
+  <g transform="matrix(1 .51 -.81 .78 277 23)">
+    <path d="M0 0H186V100H0Z" fill="url(#roof)"/>
+    <path d="M0 0H186V100H0Z" fill="url(#slate)"/>
+  </g>
+  <path d="M196 101L382 196L463 118L545 114M277 23L463 118" stroke="#96b2c8" stroke-width="3"/>
+  <path d="M309 56v-26l17-7 12 6v21l-14 13Z" fill="#385476"/>
+  <path d="M309 30l15 7v26l-15-7Z" fill="#627f9b"/>
+  <path d="M306 29l17 9 18-9-17-8Z" fill="#aec3d3"/>
+  <path d="M314 29l9 5 10-5-9-4Z" fill="#233e5d"/>
+  <!-- Entrance canopy and steps -->
+  <path d="M283 188l64 32-19 10-64-33Z" fill="#63839d"/>
+  <path d="M264 197l64 33 19-10v6l-19 10-64-33Z" fill="#1a3551"/>
+  <path d="M282 239L342 269L320 280L260 250Z" fill="#d2e0eb"/>
+  <path d="M260 250l60 30 22-11v6l-22 11-60-30Z" fill="#889fb7"/>
+  <path d="M260 256l60 30-10 5-60-30Z" fill="#ebf2f7"/>
+  <path d="M250 261l60 30 10-5v4l-10 6-60-31Z" fill="#96aec3"/>
+  <use href="#bush" x="206" y="214"/><use href="#bush" x="224" y="226"/>
+  <use href="#bush" x="245" y="236"/><use href="#bush" x="351" y="287"/>
+  <use href="#bush" x="372" y="297"/>
+  <!-- Car on the drive -->
+  <path d="M375 318L474 268L534 296L426 351Z" fill="#142e49" opacity=".2"/>
+  <path d="M384 307l95-49q7-4 16 0l31 15q5 3 4 15l-1 9-93 49-51-23Z" fill="#738da4"/>
+  <g transform="translate(452 330) skewY(-26)"><use href="#wheel"/></g>
+  <g transform="translate(509 301) skewY(-26)"><use href="#wheel"/></g>
+  <path d="M383 307L475 258Q482 254 490 256L524 272Q532 277 526 281L434 329Z" fill="#fff"/>
+  <path d="M383 307l51 22v13l-50-21Z" fill="#c1d6e5"/>
+  <path d="M399 318l21 9v6l-21-9Z" fill="#304b6a"/>
+  <path d="M388 312l8 4m28 12 7 3" stroke="#fff7c0" stroke-width="4"/>
+  <path d="M407 296l31-31 31-16 30 16 9 24-57 29Z" fill="#1e405e"/>
+  <path d="M438 265l31-17 33 16-33 17Z" fill="#e8f4fa"/>
+  <path d="M411 295l27-27 28 14-17 29Z" fill="url(#glass)"/>
+  <path d="M450 317l19-36 33-17 8 25M482 274v30" stroke="#d4e4ef" stroke-width="3"/>
+  <path d="M434 329L528 280" stroke="#fff" stroke-width="2"/>
+  <path d="M462 323l33-17" stroke="#ecf4fa" stroke-width="3"/>
+  <use href="#bush" x="136" y="283"/><use href="#bush" x="155" y="294"/>
+  <use href="#tree" transform="translate(375 369) scale(.64)"/>
+  <use href="#bush" x="352" y="378"/>
+  <use href="#bush" x="197" y="311"/><use href="#bush" x="211" y="319"/>
+  <defs><path id="guides" d="M347 169V218M453 158L440 208M192 87L215 138M566 110L520 143"/></defs>
+  <use href="#guides" stroke="#103759" stroke-opacity=".55" stroke-width="4"/>
+  <use href="#guides" stroke="#fff" stroke-width="2"/>
+  <use href="#camera" transform="translate(351 218)"/>
+  <use href="#camera" transform="translate(437 208) scale(-1 1)"/>
+  <use href="#camera" transform="translate(211 138)"/>
+  <use href="#camera" transform="translate(520 143) scale(-1 1)"/>
+</svg>

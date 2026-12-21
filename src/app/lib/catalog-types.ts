@@ -10,7 +10,31 @@ export type CatalogCategory = {
 
 export type ServiceTariff = { label: string; priceRub: string };
 export type ServiceBlock = { title: string; text: string };
+export type ServicePoint = ServiceBlock & { label: string };
+export type Diagram = { key: string; title: string; hint: string; points: ServicePoint[] };
+export type ServiceGuide = {
+  formula: 'height' | 'channels' | 'span' | 'route' | 'none';
+  heading: string;
+  note: string;
+  caption: string;
+  linkPath: string;
+  linkLabel: string;
+};
+export type ServicePresentation = {
+  heading: string;
+  intro: string;
+  snippet: string;
+  scopeTitle: string;
+  detailsTitle: string;
+  action: string;
+  stepsTitle: string;
+  faqTitle: string;
+  stages: ServiceBlock[];
+  diagram?: Diagram | null;
+  guide?: ServiceGuide | null;
+};
 export type ServicePage = {
+  presentation?: ServicePresentation;
   scope: string;
   steps: string;
   sections: ServiceBlock[];

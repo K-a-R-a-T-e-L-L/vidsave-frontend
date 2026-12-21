@@ -16,7 +16,8 @@ import {
   Title,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import type { ServicePage, ServiceBlock } from '@/app/lib/catalog-types';
+import { DiagramEditor, GuideEditor, emptyView } from './service-presentation';
+import type { ServicePresentation, ServicePage, ServiceBlock } from '@/app/lib/catalog-types';
 import { cmsRequest } from './cms-client';
 
 const empty: ServicePage = {
@@ -50,10 +51,12 @@ async function choices(path: string) {
 
 function Blocks({
   faq = false,
+  stages = false,
   items,
   onChange,
 }: {
   faq?: boolean;
+  stages?: boolean;
   items: ServiceBlock[];
   onChange: (rows: ServiceBlock[]) => void;
 }) {
@@ -64,8 +67,8 @@ function Blocks({
   };
   return (
     <Stack gap="sm">
-      <Title order={3} id={faq ? 'editor-faq' : 'editor-text'} tabIndex={-1}>
-        {faq ? 'Вопросы и ответы' : 'Текстовые блоки'}
+      <Title order={3} id={stages ? 'editor-stages' : faq ? 'editor-faq' : 'editor-text'} tabIndex={-1}>
+        {stages ? 'Этапы работы' : faq ? 'Вопросы и ответы' : 'Текстовые блоки'}
       </Title>
       {items.map((row, i) => {
         const edit = (changes: Partial<ServiceBlock>) =>
@@ -81,7 +84,7 @@ function Blocks({
               required
               maxLength={160}
               pattern={'.*\\S.*'}
-              label={(faq ? 'Вопрос ' : 'Заголовок ') + (i + 1)}
+              label={(stages ? 'Этап ' : faq ? 'Вопрос ' : 'Заголовок ') + (i + 1)}
               value={row.title}
               onChange={(e) => edit({ title: e.currentTarget.value })}
             />
@@ -91,7 +94,7 @@ function Blocks({
               minRows={3}
               maxRows={12}
               maxLength={3000}
-              label={faq ? 'Ответ' : 'Текст'}
+              label={stages ? 'Описание этапа' : faq ? 'Ответ' : 'Текст'}
               value={row.text}
               onChange={(e) => edit({ text: e.currentTarget.value })}
             />
@@ -133,7 +136,7 @@ function Blocks({
         disabled={items.length >= 8}
         onClick={() => onChange([...items, { title: '', text: '' }])}
       >
-        {faq ? 'Добавить вопрос' : 'Добавить блок'}
+        {stages ? 'Добавить этап' : faq ? 'Добавить вопрос' : 'Добавить блок'}
       </Button>
     </Stack>
   );
@@ -176,6 +179,8 @@ export function ServiceContent({
   onChange: (value: ServicePage) => void;
 }) {
   const content = value ?? empty;
+  const view = content.presentation ?? emptyView;
+  const update = (patch: Partial<ServicePresentation>) => change({ presentation: { ...view, ...patch } });
   const change = (patch: Partial<ServicePage>) => onChange({ ...content, ...patch });
   const { options, error, reload } = useChoices(id);
   function select(key: 'relatedIds' | 'postIds', label: string, items: Choice[]) {
@@ -202,8 +207,35 @@ export function ServiceContent({
         Страница услуги
       </Title>
       <Text size="sm" c="dimmed">
-        Пустые блоки скрыты. Общие условия, этапы и кнопку можно настроить в разделе «Контакты и услуги».
+        Если заголовок и вводный текст пусты, сайт покажет название и описание услуги.
       </Text>
+      <TextInput
+        label="Заголовок страницы (H1)"
+        maxLength={255}
+        value={view.heading}
+        onChange={(e) => update({ heading: e.currentTarget.value })}
+      />
+      <Textarea
+        label="Вводный текст страницы"
+        maxLength={2000}
+        autosize
+        minRows={2}
+        value={view.intro}
+        onChange={(e) => update({ intro: e.currentTarget.value })}
+      />
+      <TextInput
+        label="Краткое описание для автоматического сниппета"
+        description="Используется, если не заполнено описание в разделе «Вид в поиске»."
+        maxLength={350}
+        value={view.snippet}
+        onChange={(e) => update({ snippet: e.currentTarget.value })}
+      />
+      <TextInput
+        label="Заголовок состава работ"
+        maxLength={160}
+        value={view.scopeTitle}
+        onChange={(e) => update({ scopeTitle: e.currentTarget.value })}
+      />
       <Textarea
         autosize
         minRows={3}
@@ -213,16 +245,39 @@ export function ServiceContent({
         value={content.scope}
         onChange={(e) => change({ scope: e.currentTarget.value })}
       />
-      <Textarea
-        autosize
-        minRows={2}
-        maxLength={1400}
-        label="Этапы работы"
-        description="По одному на строке. Оставьте пустым для общих этапов."
-        value={content.steps}
-        onChange={(e) => change({ steps: e.currentTarget.value })}
+      <TextInput
+        label="Заголовок условий расчёта"
+        maxLength={160}
+        value={view.detailsTitle}
+        onChange={(e) => update({ detailsTitle: e.currentTarget.value })}
       />
+      <DiagramEditor value={view.diagram} onChange={(diagram) => update({ diagram })} />
+      <GuideEditor value={view.guide} onChange={(guide) => update({ guide })} />
+      <TextInput
+        label="Заголовок этапов"
+        maxLength={160}
+        value={view.stepsTitle}
+        onChange={(e) => update({ stepsTitle: e.currentTarget.value })}
+      />
+      <Blocks stages items={view.stages} onChange={(stages) => update({ stages })} />
+      {!view.stages.length && (
+        <Textarea
+          autosize
+          minRows={2}
+          maxLength={1400}
+          label="Этапы работы"
+          description="По одному на строке. Оставьте пустым для общих этапов."
+          value={content.steps}
+          onChange={(e) => change({ steps: e.currentTarget.value })}
+        />
+      )}
       <Blocks items={content.sections} onChange={(sections) => change({ sections })} />
+      <TextInput
+        label="Заголовок вопросов"
+        maxLength={160}
+        value={view.faqTitle}
+        onChange={(e) => update({ faqTitle: e.currentTarget.value })}
+      />
       <Blocks faq items={content.faq} onChange={(faq) => change({ faq })} />
       <Title order={3} id="editor-links" tabIndex={-1}>
         Связанные материалы
@@ -250,6 +305,12 @@ export function ServiceContent({
         Заявка
       </Title>
       <TextInput
+        label="Заголовок заявки"
+        maxLength={160}
+        value={view.action}
+        onChange={(e) => update({ action: e.currentTarget.value })}
+      />
+      <TextInput
         label="Текст кнопки для этой услуги"
         maxLength={50}
         value={content.ctaLabel}
@@ -257,7 +318,7 @@ export function ServiceContent({
       />
       <Textarea
         label="Подсказка перед заявкой"
-        description="Например, какие фото пригодятся для расчёта."
+        description="Объясните, с чего начнётся разговор с мастером."
         value={content.ctaText}
         maxLength={500}
         onChange={(e) => change({ ctaText: e.currentTarget.value })}
