@@ -1925,3 +1925,39 @@ test(
     }
   },
 );
+
+test('Business feed publishes exact, current tariffs and keeps the original feed independent', async () => {
+  const camera = published.find((item) => item.slug === 'ustanovka-ip-kamer');
+  const snapshot = { ...camera };
+  const fixed = published.find((item) => item.priceMode === 'fixed' && item !== camera);
+  const oldMode = fixed.priceMode;
+  try {
+    camera.tariffs = [
+      { label: 'До 3 м включительно', priceRub: '2800' },
+      { label: 'Выше 3 м и до 5 м включительно', priceRub: '3500' },
+    ];
+    camera.description = 'Вход & зал <A>';
+    const path = '/feed/yandex-business.xml';
+    const feed = await page(path);
+    assert.ok(feed.includes('Вход &amp; зал &lt;A&gt;'));
+    assert.match(feed, /<vendor>[^<]+<\/vendor>/);
+    assert.ok(feed.includes('<url>https://recsave.ru/services/' + fixed.slug + '</url>'));
+    assert.doesNotMatch(feed, /fixture-hidden|fixture-draft|from="true"/);
+    const offers = [...feed.matchAll(/<offer id="([^"]+)">([\s\S]*?)<\/offer>/g)];
+    assert.equal(offers.length, new Set(offers.map((m) => m[1])).size);
+    assert.equal(offers.filter((m) => m[2].includes('/services/' + camera.slug + '</url>')).length, 2);
+    for (const item of published.filter((s) => s !== camera && s.priceMode !== 'fixed'))
+      assert.ok(!feed.includes('/services/' + item.slug + '</url>'));
+    assert.match(await page('/services/' + camera.slug), /6.300 ₽/u);
+    camera.tariffs[1].priceRub = '3700';
+    fixed.priceMode = 'on_request';
+    const updated = await page(path);
+    assert.ok(updated.includes('<price>3700</price>'));
+    assert.ok(!updated.includes('/services/' + fixed.slug + '</url>'));
+    assert.match(await page('/services/' + camera.slug), /6.500 ₽/u);
+  } finally {
+    delete camera.tariffs;
+    Object.assign(camera, snapshot);
+    fixed.priceMode = oldMode;
+  }
+});

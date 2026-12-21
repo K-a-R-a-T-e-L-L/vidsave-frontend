@@ -2,6 +2,7 @@ import 'server-only';
 import type { ContentItem } from './cms-types';
 import type { CatalogService } from './catalog-types';
 import { catalogServicePrice } from './catalog-format';
+import { serviceGuide } from './service-guides';
 import { toMetaDescription } from './site';
 
 // Titles identify the reviewed copy. A rename falls back to the new CMS text.
@@ -236,6 +237,11 @@ export function serviceDescription(service: CatalogService) {
   const custom = service.seoDescription?.trim();
   if (custom) return custom;
   const price = catalogServicePrice(service).replace(/^Цена /, 'цена ');
+  const guide = serviceGuide(service);
+  if (guide && guide.intro !== service.description) {
+    const region = 'Кемерово и Кузбасс.';
+    return toMetaDescription(guide.title + ', ' + price + '. ' + guide.snippet + ' ' + region);
+  }
   const headline = service.name + ' в Кемерово — ' + price + (price.endsWith('.') ? ' ' : '. ');
   const copy =
     services.get(service.name) ||

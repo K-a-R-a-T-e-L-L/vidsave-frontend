@@ -1,4 +1,6 @@
 import { serviceDescription } from '@/app/lib/search-descriptions';
+import { serviceGuide } from '@/app/lib/service-guides';
+import GuidePanel from '../GuidePanel';
 import Link from 'next/link';
 import { siteMetadata, getCmsBootstrap } from '@/app/lib/cms';
 import { Actions, WorkSteps, Terms } from '../service-blocks';
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = (await getPublishedServices()).find((item) => item.slug === serviceName);
   if (!service) notFound();
   return await siteMetadata(
-    service.seoTitle?.trim() || service.name + ' в Кемерово',
+    service.seoTitle?.trim() || (serviceGuide(service)?.title ?? service.name) + ' в Кемерово',
     serviceDescription(service),
     '/services/' + service.slug,
     service.imagePath ? { url: service.imagePath, alt: serviceImageAlt(service) } : undefined,
@@ -36,6 +38,8 @@ export default async function Page({ params }: Props) {
   const [{ settings }, reading] = await Promise.all([getCmsBootstrap(), getReading()]);
   const resources = reading([service]);
   const content = service.pageContent;
+  const guide = serviceGuide(service);
+  const introduction = guide?.intro ?? service.description;
   const faq = content?.faq.map((row) => ({ question: row.title, answer: row.text })) ?? [];
   const scope = content?.scope.split('\n').filter((line) => line.trim()) ?? [];
   const related = (content?.relatedIds ?? []).flatMap(
@@ -49,7 +53,7 @@ export default async function Page({ params }: Props) {
     '@id': absoluteUrl('/services/' + service.slug + '#service'),
     image: service.imagePath ? absoluteUrl(service.imagePath) : undefined,
     name: service.name,
-    description: service.description,
+    description: introduction,
     serviceType: service.category.name,
     url: absoluteUrl('/services/' + service.slug),
     areaServed: settings.geography,
@@ -93,7 +97,7 @@ export default async function Page({ params }: Props) {
   return (
     <PublicPage
       title={service.name}
-      description={service.description}
+      description={introduction}
       path={'/services/' + service.slug}
       crumbs={[
         { label: 'Услуги', href: '/services' },
@@ -105,8 +109,8 @@ export default async function Page({ params }: Props) {
             <Link className={styles.kicker} href={'/services?category=' + encodeURIComponent(service.category.slug)}>
               {service.category.name}
             </Link>
-            <h1>{service.name}</h1>
-            <p>{service.description}</p>
+            <h1>{guide?.title ?? service.name}</h1>
+            <p>{introduction}</p>
             <strong className={styles.price}>{catalogServicePrice(service)}</strong>
             {actions}
           </div>
@@ -129,13 +133,23 @@ export default async function Page({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
       <Terms settings={settings} />
+      {guide && (
+        <GuidePanel
+          guide={guide}
+          service={service}
+          showLink={
+            services.some((s) => '/services/' + s.slug === guide.link[0]) ||
+            resources.articles.some((post) => '/blog/' + post.slug === guide.link[0])
+          }
+        />
+      )}
       {(scope.length > 0 || service.details?.trim() || !!service.tariffs?.length) && (
         <section className={styles.split} aria-label="Состав и стоимость услуги">
           {(scope.length > 0 || service.details?.trim()) && (
             <div>
               {!!scope.length && (
                 <>
-                  <h2>Состав работ</h2>
+                  <h2>{guide?.scope ?? 'Состав работ'}</h2>
                   <ul className={styles.scope}>
                     {scope.map((line, i) => (
                       <li key={i}>
@@ -148,7 +162,7 @@ export default async function Page({ params }: Props) {
               )}
               {service.details?.trim() && (
                 <>
-                  <h2>Что учесть при расчёте</h2>
+                  <h2>{guide?.details ?? 'Что учесть при расчёте'}</h2>
                   <p>{service.details}</p>
                 </>
               )}
@@ -199,7 +213,7 @@ export default async function Page({ params }: Props) {
       )}
       <aside className={styles.band}>
         <div>
-          <h2>Нужен расчёт по объекту?</h2>
+          <h2>{guide?.action ?? 'Нужен расчёт по объекту?'}</h2>
           {content?.ctaText.trim() && <p>{content.ctaText}</p>}
         </div>
         {actions}
