@@ -547,6 +547,7 @@ test('audience catalog follows publication while object guidance and enquiry sta
 
 test('home describes all three trades and the agreed terms for work', async () => {
   const html = await page('/');
+  assert.doesNotMatch(html, /pageContent\\?"\s*:\s*\{/);
   const hero = html.match(/<section[^>]+id="home"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(hero, /Видеонаблюдение,[\s\S]*кондиционеры[\s\S]*и электромонтаж/);
   assert.ok(hero.includes('Гарантия на работы — 3 года.'));

@@ -22,6 +22,8 @@ export default async function Home() {
     getContentList('posts', 'limit=3&placement=home'),
     getContentList('projects', 'limit=3&placement=home'),
   ]);
+  // Home cards never render the detailed diagrams, work stages or FAQ.
+  const cards = services.map((service) => ({ ...service, pageContent: null }));
   return (
     <>
       <JsonLd
@@ -35,7 +37,7 @@ export default async function Home() {
           publisher: { '@id': siteConfig.url + '/#business' },
         }}
       />
-      <Layout services={services} categories={categories} posts={posts.items} projects={projects.items} />
+      <Layout services={cards} categories={categories} posts={posts.items} projects={projects.items} />
     </>
   );
 }
