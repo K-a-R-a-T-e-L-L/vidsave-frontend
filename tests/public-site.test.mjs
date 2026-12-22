@@ -1807,7 +1807,7 @@ test(
 );
 
 test(
-  'kit coverage, card target and FAQ closing height',
+  'kit coverage, card target and smooth FAQ opening and closing on kits and services',
   { skip: process.env.VIDSAVE_HOME_BROWSER_TESTS !== '1', timeout: 90000 },
   async () => {
     const { chromium } = await import('@playwright/test');
@@ -1857,6 +1857,27 @@ test(
       const box = await card.locator('p').boundingBox();
       await tab.mouse.click(box.x + 20, box.y + 5);
       await tab.waitForURL(catalog + '/byudzhetnyj');
+
+      await tab.goto(origin + '/services/ustanovka-ip-kamer');
+      const answer = tab.locator('main details:not([open])').first();
+      await answer.scrollIntoViewIfNeeded();
+      const sizes = await answer.evaluate(async (details) => {
+        await document.fonts.ready;
+        const height = () => details.getBoundingClientRect().height;
+        const toggle = async () => {
+          details.querySelector('summary').click();
+          const animation = details.getAnimations()[0];
+          animation.currentTime = animation.effect.getTiming().duration / 4;
+          const during = height();
+          await animation.finished;
+          return { during, after: height() };
+        };
+        return { closed: height(), opening: await toggle(), closing: await toggle() };
+      });
+      const { closed, opening, closing } = sizes;
+      assert.ok(opening.during > closed && opening.during < opening.after);
+      assert.ok(closing.during < opening.after && closing.during > closed);
+      assert.ok(Math.abs(closing.after - closed) < 1);
     } finally {
       await browser.close();
     }

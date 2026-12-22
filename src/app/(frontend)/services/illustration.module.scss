@@ -264,31 +264,17 @@
   summary::after {
     transform: rotate(90deg);
   }
-  details[open] summary {
+  // PublicInteractions keeps the answer open until the closing animation finishes.
+  details[open]:not([data-expanding='false']) summary {
     color: var(--site-accent);
-  }
-  details[open] summary::after {
-    transform: rotate(0deg);
+    &::after {
+      transform: rotate(0deg);
+    }
   }
   p {
     max-width: 76ch;
     padding: 0 10px 24px 2px;
     font-size: 17px;
-  }
-}
-@supports (interpolate-size: allow-keywords) {
-  .questions details {
-    interpolate-size: allow-keywords;
-    &::details-content {
-      block-size: 0;
-      overflow: clip;
-      transition:
-        block-size 0.23s ease,
-        content-visibility 0.23s allow-discrete;
-    }
-    &[open]::details-content {
-      block-size: auto;
-    }
   }
 }
 @media (hover: hover) {
@@ -400,8 +386,7 @@
   .zones *,
   .zones *::after,
   .questions *,
-  .questions *::after,
-  .questions details::details-content {
+  .questions *::after {
     transition: none !important;
   }
 }
